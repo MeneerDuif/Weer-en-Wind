@@ -22,6 +22,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
@@ -72,7 +78,22 @@ fun Modifier.col(w: Dp): Modifier = this.width(w * LocalDensity.current.fontScal
 fun scaled(w: Dp): Dp = w * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
 
 /** Cijfers met vaste breedte, zodat kolommen netjes uitlijnen. */
-val Tnum = TextStyle(fontFeatureSettings = "tnum")
+val Tnum: TextStyle
+    @Composable get() = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+
+/** Knipperende blokcursor, alleen in het terminalthema. */
+@Composable
+fun Cursor(size: TextUnit) {
+    val c = LocalWeer.current
+    if (!c.terminal) return
+    val reduce = LocalReduceMotion.current
+    val blink = if (reduce) 1f else rememberInfiniteTransition(label = "cursor").animateFloat(
+        1f, 0f, infiniteRepeatable(keyframes { durationMillis = 1060; 1f at 0; 1f at 529; 0f at 530; 0f at 1059 }),
+        label = "blink",
+    ).value
+    Text("█", fontSize = size, color = c.text.copy(alpha = blink), fontFamily = Type.mono,
+        modifier = Modifier.clearAndSetSemantics {})
+}
 
 /** Zachte "expo-out" — snel binnen, rustig landen. */
 val EaseOut = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
@@ -141,16 +162,21 @@ fun Label(text: String, modifier: Modifier = Modifier, color: Color = LocalWeer.
 @Composable
 fun Voice(text: String, modifier: Modifier = Modifier, size: TextUnit = 20.sp, color: Color = LocalWeer.current.text) {
     val sz = capSp(size, 1.6f)
-    Text(text, modifier = modifier, fontFamily = Type.serif, fontStyle = FontStyle.Italic,
-        fontSize = sz, lineHeight = sz * 1.15f, color = color)
+    val term = LocalWeer.current.terminal
+    Text(if (term) "> " + text.uppercase() else text, modifier = modifier, fontFamily = Type.display(LocalWeer.current),
+        fontStyle = if (term) FontStyle.Normal else FontStyle.Italic,
+        fontSize = if (term) sz * 0.72f else sz, lineHeight = sz * (if (term) 0.95f else 1.15f), color = color)
 }
 
 /** Groot getal in de serif. */
 @Composable
 fun BigNumber(text: String, size: TextUnit, modifier: Modifier = Modifier, color: Color = LocalWeer.current.text) {
     val sz = capSp(size, if (size.value > 40) 1.15f else 1.4f)
-    Text(text, modifier = modifier, fontFamily = Type.serif, fontSize = sz, lineHeight = sz,
-        color = color, style = TextStyle(fontFeatureSettings = "lnum"), maxLines = 1, softWrap = false)
+    val term = LocalWeer.current.terminal
+    Text(text, modifier = modifier, fontFamily = Type.display(LocalWeer.current),
+        fontWeight = if (term) FontWeight.Light else null,
+        fontSize = if (term) sz * 0.82f else sz, lineHeight = sz,
+        color = color, style = LocalTextStyle.current.copy(fontFeatureSettings = "lnum"), maxLines = 1, softWrap = false)
 }
 
 @Composable
@@ -159,8 +185,12 @@ fun ScreenTitle(title: String, kicker: String? = null, trailing: @Composable () 
     Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 18.dp).reveal(0)) {
         if (kicker != null) Label(kicker, color = c.faint)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-            Text(title, fontSize = capSp(44.sp, 1.15f), lineHeight = capSp(46.sp, 1.15f), fontFamily = Type.serif, color = c.text,
-                modifier = Modifier.weight(1f).semantics { heading() })
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                Text(if (c.terminal) title.uppercase() else title,
+                    fontSize = capSp(if (c.terminal) 32.sp else 44.sp, 1.15f), lineHeight = capSp(46.sp, 1.15f),
+                    fontFamily = Type.display(c), color = c.text, modifier = Modifier.semantics { heading() })
+                Cursor(capSp(30.sp, 1.15f))
+            }
             trailing()
         }
     }

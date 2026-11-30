@@ -147,7 +147,7 @@ private fun ThemeRow(id: String, label: String, t: WeerColors, selected: Boolean
             contentAlignment = Alignment.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Aa", fontSize = 14.sp, color = t.text, fontFamily = Type.serif)
+                Text("Aa", fontSize = 14.sp, color = t.text, fontFamily = Type.display(t))
                 Spacer(Modifier.width(4.dp))
                 Box(Modifier.size(6.dp).clip(CircleShape).background(t.rain))
                 Spacer(Modifier.width(2.dp))

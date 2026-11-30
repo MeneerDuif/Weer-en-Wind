@@ -114,8 +114,8 @@ fun AppRoot(vm: AppViewModel, state: UiState) {
         state.pendingTab?.let { tab = it; vm.consumeTab() }
     }
 
-    Box(Modifier.fillMaxSize()) {
-        Atmosphere(mood)
+    Box(Modifier.fillMaxSize().crt()) {
+        if (c.terminal) TerminalBackground() else Atmosphere(mood)
         Scaffold(
             containerColor = Color.Transparent,
             contentColor = c.text,
@@ -142,6 +142,7 @@ fun AppRoot(vm: AppViewModel, state: UiState) {
                 }
             }
         }
+        BootSequence(state)
     }
 }
 

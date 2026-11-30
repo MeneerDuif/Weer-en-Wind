@@ -100,10 +100,11 @@ object WidgetRenderer {
         mgr.updateAppWidget(id, v)
     }
 
-    private class Fonts(ctx: Context) {
-        val serif: Typeface = ResourcesCompat.getFont(ctx, R.font.instrument_serif) ?: Typeface.SERIF
-        val italic: Typeface = ResourcesCompat.getFont(ctx, R.font.instrument_serif_italic) ?: Typeface.SERIF
+    private class Fonts(ctx: Context, terminal: Boolean) {
         val mono: Typeface = ResourcesCompat.getFont(ctx, R.font.plex_mono) ?: Typeface.MONOSPACE
+        private val light: Typeface = ResourcesCompat.getFont(ctx, R.font.plex_mono_light) ?: mono
+        val serif: Typeface = if (terminal) light else ResourcesCompat.getFont(ctx, R.font.instrument_serif) ?: Typeface.SERIF
+        val italic: Typeface = if (terminal) mono else ResourcesCompat.getFont(ctx, R.font.instrument_serif_italic) ?: Typeface.SERIF
         val monoMed: Typeface = ResourcesCompat.getFont(ctx, R.font.plex_mono_medium) ?: Typeface.MONOSPACE
     }
 
@@ -119,7 +120,7 @@ object WidgetRenderer {
         val s = Repo.loadSettings(ctx)
         val dark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val c = Themes.byId(s.theme, dark)
-        val f = Fonts(ctx)
+        val f = Fonts(ctx, c.terminal)
         val places = Repo.slotPlaces(ctx)
         val bundle = Repo.loadBundle(ctx)
         val a = places.getOrNull(0)
@@ -224,6 +225,16 @@ object WidgetRenderer {
             var x = step / 2
             while (x < w) { cv.drawCircle(x, y, 0.7f * u, dot); x += step }
             y += step
+        }
+        if (c.terminal) {
+            // statische scanlines en vignet (widgets kunnen niet animeren)
+            val line = Paint().apply { color = alpha(0, 0.42f) }
+            var sy = 0f
+            while (sy < h) { cv.drawRect(0f, sy + 2 * u, w.toFloat(), sy + 3 * u, line); sy += 3 * u }
+            cv.drawRect(rect, Paint().apply {
+                shader = RadialGradient(w / 2f, h / 2f, max(w, h) * 0.75f, intArrayOf(0, 0, alpha(0, 0.5f)),
+                    floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+            })
         }
         cv.restore()
         val border = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = u; color = c.border.toArgb() }

@@ -2,6 +2,8 @@ package nl.weerenwind.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -32,6 +34,8 @@ data class WeerColors(
     val warn: Color,
     val sun: Color,
     val isLight: Boolean,
+    /** Terminalthema: alles in mono, gloeiende tekst, scanlines en animatie. */
+    val terminal: Boolean = false,
 )
 
 object Themes {
@@ -93,7 +97,20 @@ object Themes {
         isLight = true,
     )
 
-    val all = listOf(amoled, grafiet, nachtblauw, nachtrood, contrast, licht, retro)
+    /**
+     * Groene-fosfor CRT-terminal uit de sciencefiction van eind jaren 70: zwart, fosforgroen,
+     * amber voor waarschuwingen. Geanimeerd: scanlines, rollende verversingsband, flikkering, cursor.
+     */
+    val nostromo = WeerColors(
+        id = "nostromo", label = "Nostromo (geanimeerde CRT)",
+        bg = Color(0xFF000000), surface = Color(0xFF000000), border = Color(0xFF0E3A1C),
+        text = Color(0xFF7DFF9E), muted = Color(0xFF4CC870), faint = Color(0xFF2E9A4E),
+        rain = Color(0xFF5FF2E0), warm = Color(0xFFFFB347), cold = Color(0xFFB4FFCB),
+        wind = Color(0xFFC6FF7A), warn = Color(0xFFFF6A45), sun = Color(0xFFFFD25A),
+        isLight = false, terminal = true,
+    )
+
+    val all = listOf(amoled, grafiet, nachtblauw, nachtrood, contrast, licht, retro, nostromo)
 
     /** "systeem" volgt het toestel: AMOLED-zwart in donker, Licht overdag. */
     fun byId(id: String, systemDark: Boolean): WeerColors =
@@ -118,10 +135,15 @@ object Type {
         Font(R.font.plex_mono_medium, FontWeight.Medium),
     )
 
-    fun typography(): Typography {
+    /** Kopfont: serif, of mono in het terminalthema. */
+    fun display(c: WeerColors) = if (c.terminal) mono else serif
+
+    fun typography(c: WeerColors): Typography {
         val base = Typography()
-        fun m(t: TextStyle) = t.copy(fontFamily = mono)
-        fun s(t: TextStyle) = t.copy(fontFamily = serif, fontWeight = FontWeight.Normal)
+        // Fosforgloed: een zachte schaduw in de tekstkleur, alleen in het terminalthema
+        val glow = if (c.terminal) Shadow(c.text.copy(alpha = 0.55f), Offset.Zero, 9f) else null
+        fun m(t: TextStyle) = t.copy(fontFamily = mono, shadow = glow)
+        fun s(t: TextStyle) = if (c.terminal) m(t) else t.copy(fontFamily = serif, fontWeight = FontWeight.Normal)
         return Typography(
             displayLarge = s(base.displayLarge), displayMedium = s(base.displayMedium), displaySmall = s(base.displaySmall),
             headlineLarge = s(base.headlineLarge), headlineMedium = s(base.headlineMedium), headlineSmall = s(base.headlineSmall),
@@ -148,6 +170,6 @@ fun WeerTheme(c: WeerColors, content: @Composable () -> Unit) {
         )
     }
     CompositionLocalProvider(LocalWeer provides c) {
-        MaterialTheme(colorScheme = scheme, typography = Type.typography(), content = content)
+        MaterialTheme(colorScheme = scheme, typography = Type.typography(c), content = content)
     }
 }

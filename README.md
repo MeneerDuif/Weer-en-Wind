@@ -20,7 +20,7 @@ Geen account, geen advertenties, geen analytics, geen Google-diensten en geen lo
 | Locatie | Nooit; geen GPS, geen wifi-herkenning (die vereist op Android locatie-toestemming) |
 | Landen | Nederland (PDOK) + buitenland (Open-Meteo-geocoder) |
 | Thema | **AMOLED-zwart standaard**: #000000, tekst #E8E8E8, randen #1C1C1C, kleur alleen voor betekenis |
-| Extra thema's | Systeem, Grafiet, Nachtblauw, Nachtrood, Hoog contrast, Licht, Retro weerkaart |
+| Extra thema's | Systeem, Grafiet, Nachtblauw, Nachtrood, Hoog contrast, Licht, Retro weerkaart, **Nostromo** (geanimeerde groene-fosfor CRT: scanlines, rollende band, flikkering, gloeiende tekst, knipperende cursor, opstartreeks) |
 | Eenheden | °C, wind in Beaufort (of km/u, m/s), neerslag in mm |
 | Adviezen | Regenjas, warme jas, gladheid, harde wind, zonnebrand; drempels instelbaar |
 | Week | 7 dagen per plek: min/max met temperatuurbalk, neerslag, kans, wind; dag 3+ gedimd (onzekerder); tik voor details |
