@@ -52,7 +52,7 @@ Geen account, geen advertenties, geen analytics, geen Google-diensten en geen lo
 
 ## Kaart
 
-Eigen lichte kaartweergave (geen Google Maps, geen extra bibliotheek): knijpen om te zoomen (4–11), slepen, dubbeltikken. Ondergrond: CARTO-tegels op OpenStreetMap (donker, licht of "voyager" bij Retro; groen getint in Nostromo). Radar: RainViewer, afgelopen 2 uur per 20 min, afspelen of per beeld kiezen. Gratis RainViewer-tegels gaan tot zoom 7; daarboven worden ze opgeschaald. Tegels worden gecachet (kaart 30 dagen, radar 3 uur), max. 4 downloads tegelijk.
+Eigen lichte kaartweergave (geen Google Maps, geen extra bibliotheek): knijpen om te zoomen (4–11), slepen, dubbeltikken. Ondergrond: standaardtegels van OpenStreetMap (geen sleutel nodig), voor donkere thema's omgekeerd via een kleurmatrix, sepia bij Retro, groen in Nostromo. Radar: RainViewer, afgelopen 2 uur per 20 min, afspelen of per beeld kiezen. Gratis RainViewer-tegels gaan tot zoom 7; daarboven worden ze opgeschaald. Tegels worden gecachet (kaart 30 dagen, radar 3 uur), max. 4 downloads tegelijk.
 
 ## Leesbaarheid
 

@@ -128,7 +128,7 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, openPlaces: () -> Unit) {
                     "Radar: Buienradar (alleen plek A en B, coördinaten afgerond op ~1 km). " +
                     "Waarschuwingen: KNMI via MeteoAlarm (zonder locatie; de app kiest zelf jouw provincie). " +
                     "Zoeken: PDOK Locatieserver (Kadaster/BZK) en Open-Meteo Geocoding. " +
-                    "Kaart: © OpenStreetMap-bijdragers en CARTO; radarkaart: RainViewer (persoonlijk gebruik). " +
+                    "Kaart: © OpenStreetMap-bijdragers (tile.openstreetmap.org); radarkaart: RainViewer (persoonlijk gebruik). " +
                     "De kaarttegels die je bekijkt verraden ongeveer welk gebied je bekijkt. " +
                     "Je GPS-positie wordt alleen bepaald als je op de kaart op ◎ tikt en verlaat het toestel niet, " +
                     "behalve als je 'Bewaar als plek' kiest (dan voor de plaatsnaam naar PDOK en voor de verwachting naar Open-Meteo). " +

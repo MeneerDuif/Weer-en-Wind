@@ -23,7 +23,7 @@ object Net {
             val c = u.openConnection() as HttpURLConnection
             c.connectTimeout = 15000
             c.readTimeout = 20000
-            c.setRequestProperty("User-Agent", "artyweather/1.0 (Android; persoonlijk gebruik)")
+            c.setRequestProperty("User-Agent", "artyweather/1.0 (Android; persoonlijk gebruik; +https://github.com/MeneerDuif/Weer-en-Wind)")
             code = c.responseCode
             if (code !in 200..299) throw IOException("HTTP $code van ${u.host}")
             val b = c.inputStream.use { it.readBytes() }

@@ -51,7 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
@@ -132,6 +132,14 @@ private object Tiles {
         }
     }
 
+    /** Oude tegels van de vorige kaartbron (met "API key"-melding) eenmalig weggooien. */
+    fun purgeOnce(ctx: Context) {
+        val p = ctx.getSharedPreferences("weer", Context.MODE_PRIVATE)
+        if (p.getBoolean("tiles_purged_v2", false)) return
+        File(ctx.cacheDir, "tiles").deleteRecursively()
+        p.edit().putBoolean("tiles_purged_v2", true).apply()
+    }
+
     private fun sha1(s: String) = MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
 }
 
@@ -154,13 +162,34 @@ private fun visibleTiles(z: Int, zoom: Float, cx: Double, cy: Double, w: Float, 
     return out
 }
 
-private fun baseUrl(c: WeerColors, t: TileRef): String {
-    val style = when {
-        c.id == "retro" -> "rastertiles/voyager"
-        c.isLight -> "light_all"
-        else -> "dark_all"
+/**
+ * Ondergrond: de standaardtegels van OpenStreetMap (geen sleutel nodig; gebruiksbeleid: herkenbare
+ * User-Agent, cachen, bronvermelding, geen massaal downloaden). Voor donkere thema's draaien we de
+ * kleuren om met een kleurmatrix, zodat de kaart bij het zwarte thema past.
+ */
+private fun baseUrl(t: TileRef): String = "https://tile.openstreetmap.org/${t.z}/${t.x}/${t.y}.png"
+
+/** Kleurfilter per thema: licht = origineel, donker = omgekeerd met behoud van tint, terminal = groen. */
+private fun mapFilter(c: WeerColors): ColorFilter? {
+    if (c.isLight && c.id != "retro") return null
+    if (c.id == "retro") return ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
+        0.393f, 0.769f, 0.189f, 0f, 0f,
+        0.349f, 0.686f, 0.168f, 0f, 0f,
+        0.272f, 0.534f, 0.131f, 0f, 0f,
+        0f, 0f, 0f, 1f, 0f,
+    )).apply { val sat = ColorMatrix(); sat.setToSaturation(0.9f); timesAssign(sat) })
+    // Omkeren + 180° tintdraaiing: water blijft blauwig, land wordt bijna zwart. k dimt het geheel.
+    val k = if (c.id == "contrast") 0.95f else 0.72f
+    val h = arrayOf(floatArrayOf(-0.574f, 1.43f, 0.144f), floatArrayOf(0.426f, 0.43f, 0.144f), floatArrayOf(0.426f, 1.43f, -0.856f))
+    if (c.terminal || c.id == "nachtrood") {
+        // grijswaarde omkeren en in de themakleur zetten
+        val t = c.text
+        val g = floatArrayOf(-0.3f * k, -0.59f * k, -0.11f * k)
+        fun row(m: Float) = floatArrayOf(g[0] * m, g[1] * m, g[2] * m, 0f, 255f * k * m)
+        return ColorFilter.colorMatrix(ColorMatrix(row(t.red) + row(t.green) + row(t.blue) + floatArrayOf(0f, 0f, 0f, 1f, 0f)))
     }
-    return "https://basemaps.cartocdn.com/$style/${t.z}/${t.x}/${t.y}@2x.png"
+    fun row(i: Int) = floatArrayOf(-k * h[i][0], -k * h[i][1], -k * h[i][2], 0f, 255f * k)
+    return ColorFilter.colorMatrix(ColorMatrix(row(0) + row(1) + row(2) + floatArrayOf(0f, 0f, 0f, 1f, 0f)))
 }
 
 @Composable
@@ -221,6 +250,7 @@ fun MapScreen(state: UiState, vm: AppViewModel) {
         } else perm.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
     }
 
+    remember { Tiles.purgeOnce(ctx) }
     val images = remember { mutableStateMapOf<String, ImageBitmap>() }
     val requested = remember { HashSet<String>() }
     val measurer = rememberTextMeasurer()
@@ -228,11 +258,7 @@ fun MapScreen(state: UiState, vm: AppViewModel) {
     val pulse = if (reduce) 0.5f else rememberInfiniteTransition(label = "me").animateFloat(
         0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing)), label = "pulse",
     ).value
-    val tint = when {
-        c.terminal -> ColorFilter.tint(c.text, BlendMode.Modulate)
-        c.id == "nachtrood" -> ColorFilter.tint(c.text, BlendMode.Modulate)
-        else -> null
-    }
+    val tint = remember(c.id) { mapFilter(c) }
 
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp)) {
@@ -241,14 +267,15 @@ fun MapScreen(state: UiState, vm: AppViewModel) {
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(0.dp))) {
             val w = constraints.maxWidth.toFloat()
             val h = constraints.maxHeight.toFloat()
-            val bz = floor(zoom + 0.35f).toInt().coerceIn(0, 18)
+            // OSM-tegels zijn 256 px; een niveau hoger kiezen houdt ze scherp op schermen met veel pixels
+            val bz = floor(zoom + 0.6f).toInt().coerceIn(0, 18)
             val rz = minOf(bz, RADAR_MAX_Z)
             val baseTiles = visibleTiles(bz, zoom, cx, cy, w, h, basePx)
             val radarTiles = visibleTiles(rz, zoom, cx, cy, w, h, basePx)
             val path = frames.getOrNull(frame)?.second
 
             // welke tegels nodig zijn; laden gebeurt in een effect, niet tijdens het tekenen
-            val baseUrls = baseTiles.map { baseUrl(c, it) }
+            val baseUrls = baseTiles.map { baseUrl(it) }
             val radarUrls = buildList {
                 if (path != null) radarTiles.forEach { add("$host$path/256/${it.z}/${it.x}/${it.y}/2/1_1.png") }
                 // tijdens afspelen de andere beelden vooraf laden (RainViewer: max. 100 verzoeken/min)
@@ -260,7 +287,7 @@ fun MapScreen(state: UiState, vm: AppViewModel) {
                     Tiles.cached(url)?.let { images[url] = it; return }
                     scope.launch { Tiles.load(ctx, url, ttl, purpose)?.let { images[url] = it } ?: requested.remove(url) }
                 }
-                baseUrls.forEach { want(it, 30L * 24 * 3600 * 1000, "kaarttegel (CARTO/OSM)") }
+                baseUrls.forEach { want(it, 14L * 24 * 3600 * 1000, "kaarttegel (OpenStreetMap)") }
                 radarUrls.forEach { want(it, 3L * 3600 * 1000, "radartegel (RainViewer)") }
             }
 
@@ -305,7 +332,7 @@ fun MapScreen(state: UiState, vm: AppViewModel) {
                         alpha = alpha, colorFilter = filter, filterQuality = FilterQuality.Medium,
                     )
                 }
-                baseTiles.forEach { draw(it, baseUrl(c, it), 1f, tint) }
+                baseTiles.forEach { draw(it, baseUrl(it), 1f, tint) }
                 if (path != null) radarTiles.forEach { draw(it, "$host$path/256/${it.z}/${it.x}/${it.y}/2/1_1.png", 0.82f, null) }
 
                 val worldPx = basePx * 2f.pow(zoom)
@@ -367,7 +394,7 @@ fun MapScreen(state: UiState, vm: AppViewModel) {
                         FrameDots(frames.size, frame) { frame = it; playing = false }
                     }
                 }
-                Text("© OpenStreetMap · © CARTO · Radar: RainViewer", fontSize = 11.sp, color = c.faint,
+                Text("Kaart © OpenStreetMap-bijdragers · Radar: RainViewer", fontSize = 11.sp, color = c.faint,
                     modifier = Modifier.padding(top = 6.dp))
             }
         }
