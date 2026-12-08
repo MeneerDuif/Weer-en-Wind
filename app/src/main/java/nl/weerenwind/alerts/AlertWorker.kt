@@ -83,6 +83,7 @@ class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
     companion object {
         const val CH_RAIN = "regen"
         const val CH_WARN = "waarschuwingen"
+        const val CH_RIDE = "vertrek"
         const val EXTRA_TAB = "tab"
         const val TAB_TODAY = 0
         const val TAB_RAIN = 3
@@ -114,12 +115,22 @@ class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
                     .apply { description = "Melding als de radar binnenkort regen ziet bij plek A of B" }
             )
             nm.createNotificationChannel(
+                NotificationChannel(CH_RIDE, "Vertrek", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "Eén regel voor je rit, 20 minuten voor vertrek"
+                    lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+                }
+            )
+            nm.createNotificationChannel(
                 NotificationChannel(CH_WARN, "KNMI-waarschuwingen", NotificationManager.IMPORTANCE_HIGH)
                     .apply { description = "Code oranje en rood voor de provincie van je plekken" }
             )
         }
 
-        private fun notify(ctx: Context, channel: String, id: Int, title: String, text: String, tab: Int) {
+        /** Zichtbaar op het vergrendelscherm (er staat niets persoonlijks in behalve plaatsnamen). */
+        fun notifyPublic(ctx: Context, channel: String, id: Int, title: String, text: String, tab: Int) =
+            notify(ctx, channel, id, title, text, tab, public = true)
+
+        private fun notify(ctx: Context, channel: String, id: Int, title: String, text: String, tab: Int, public: Boolean = false) {
             createChannels(ctx)
             val intent = Intent(ctx, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -132,6 +143,7 @@ class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setContentIntent(pi)
                 .setAutoCancel(true)
+                .setVisibility(if (public) NotificationCompat.VISIBILITY_PUBLIC else NotificationCompat.VISIBILITY_PRIVATE)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .build()
             try {

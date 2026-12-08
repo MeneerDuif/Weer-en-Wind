@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import nl.weerenwind.data.Repo
 import nl.weerenwind.data.Warning
 import nl.weerenwind.logic.Alerts
+import nl.weerenwind.logic.Rain
+import nl.weerenwind.logic.Rides
 import androidx.compose.ui.unit.sp
 import nl.weerenwind.AppViewModel
 import nl.weerenwind.UiState
@@ -61,7 +63,7 @@ import java.util.Date
 private val KICKER = DateTimeFormatter.ofPattern("EEEE d MMMM", Units.NL)
 
 @Composable
-fun TodayScreen(state: UiState, vm: AppViewModel, goPlaces: () -> Unit) {
+fun TodayScreen(state: UiState, vm: AppViewModel, goSettings: () -> Unit, goPlaces: () -> Unit) {
     val c = LocalWeer.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
         ScreenTitle("Vandaag", kicker = LocalDate.now().format(KICKER)) {
@@ -87,6 +89,7 @@ fun TodayScreen(state: UiState, vm: AppViewModel, goPlaces: () -> Unit) {
         }
         val b = state.placeB
         val two = b != null
+        RideList(state, goSettings)
 
         // Twee plekken als twee klokken: naast elkaar, gescheiden door één haarlijn.
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).reveal(1)) {
@@ -303,5 +306,53 @@ private fun NextHours(place: Place, f: Forecast, s: Settings, modifier: Modifier
             else "Neerslag ${Units.mm(wet.sumOf { it.precip })} mm in ${wet.size} uur",
             fontSize = 11.sp, color = if (wet.isEmpty()) c.faint else c.rain, fontWeight = FontWeight.Normal,
         )
+    }
+}
+
+/** Komende ritten (max. 2): tijd en richting, droog of nat, temperatuur, wind op je route, kleding. */
+@Composable
+private fun RideList(state: UiState, goSettings: () -> Unit) {
+    val c = LocalWeer.current
+    val s = state.settings
+    val a = state.placeA ?: return
+    val b = state.placeB
+    val deps = Rides.parse(s.departures)
+    if (deps.isEmpty()) {
+        if (b != null) Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Vaste vertrektijden? Dan zie je hier je ritten.", fontSize = 14.sp, color = c.muted, modifier = Modifier.weight(1f))
+            TextAction("Instellen", onClick = goSettings)
+        }
+        return
+    }
+    val fa = state.bundle?.forecasts?.get(a.id) ?: return
+    val next = Rides.upcoming(deps, fa.localNow(), s.weekdaysOnly).take(2)
+    if (next.isEmpty()) return
+    WCard(Modifier.fillMaxWidth().padding(bottom = 18.dp).reveal(1)) {
+        Label("Je ritten")
+        next.forEach { (d, at) ->
+            val from = if (d.forward || b == null) a else b
+            val to = if (b == null) null else if (d.forward) b else a
+            val f = state.bundle?.forecasts?.get(from.id) ?: return@forEach
+            val p = Rides.plan(f, at, from, to, s) ?: return@forEach
+            val day = if (at.toLocalDate() != fa.localNow().toLocalDate()) "Morgen " else ""
+            val spoken = "$day${Units.hm(at)} van ${from.name}" + (to?.let { " naar ${it.name}" } ?: "") + ": " + Rides.oneLine(p)
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp).clearAndSetSemantics { contentDescription = spoken },
+                verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.col(64.dp)) {
+                    Text(Units.hm(at), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.text, style = Tnum)
+                    if (day.isNotEmpty()) Text("morgen", fontSize = 12.sp, color = c.muted)
+                }
+                WeatherIcon(p.code, p.isDay, 30.dp)
+                HGap(10)
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        (if (p.dry) "Droog" else Rain.label(p.rainMm).replaceFirstChar { it.uppercase() }) +
+                            " · ${Units.temp(p.temp)}" + (to?.let { " · naar ${it.name}" } ?: ""),
+                        fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (p.dry) c.text else c.rain, maxLines = 1,
+                    )
+                    Text(listOfNotNull(p.wind?.label, p.wear).joinToString(" · "), fontSize = 14.sp, color = c.muted)
+                }
+            }
+        }
     }
 }

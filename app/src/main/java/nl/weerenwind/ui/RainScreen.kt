@@ -29,6 +29,7 @@ import nl.weerenwind.data.Place
 import nl.weerenwind.data.Settings
 import nl.weerenwind.logic.Codes
 import nl.weerenwind.logic.Rain
+import nl.weerenwind.logic.Rides
 import nl.weerenwind.logic.RadarLogic
 import nl.weerenwind.logic.Units
 
@@ -45,6 +46,9 @@ fun RainScreen(state: UiState) {
             Text("Voeg eerst een plek toe.", color = c.muted)
             return@Column
         }
+        // Het belangrijkste antwoord eerst: kan ik nu weg?
+        LeaveNow(state)
+        Spacer(Modifier.height(22.dp))
         Label("Vooruitkijken")
         Spacer(Modifier.height(6.dp))
         Row(Modifier.horizontalScroll(rememberScrollState())) {
@@ -143,19 +147,6 @@ private fun RainCard(p: Place, f: Forecast, s: Settings) {
         }
 
         Spacer(Modifier.height(14.dp))
-        Voice("Hoe nat word ik?", size = 24.sp)
-        val dur = s.rideMinutes
-        val mmNow = Rain.ride(f, now, dur)
-        Text("Rit van $dur min, nu vertrekken: ${Rain.label(mmNow)} (${Units.mm(mmNow)} mm)",
-            fontSize = 14.sp, color = if (mmNow >= 0.1) c.rain else c.text)
-        val (bestT, bestMm) = Rain.best(f, now, dur)
-        Text(
-            if (bestT == now) "Nu vertrekken is het beste moment in de komende 3 uur."
-            else "Beter: vertrek om ${Units.hm(bestT)} — ${Rain.label(bestMm)} (${Units.mm(bestMm)} mm)",
-            fontSize = 13.sp, color = c.muted,
-        )
-
-        Spacer(Modifier.height(14.dp))
         Voice("Droge vensters", size = 24.sp)
         Label("minstens 2 uur, komende 24 uur", color = c.faint)
         val windows = Rain.dryWindows(f, now, s)
@@ -164,6 +155,43 @@ private fun RainCard(p: Place, f: Forecast, s: Settings) {
         } else windows.forEach { (a, b) ->
             val sameDay = a.toLocalDate() == now.toLocalDate()
             Text("${if (sameDay) "" else "morgen "}${Units.hm(a)} – ${Units.hm(b)}", fontSize = 14.sp, color = c.text, style = Tnum)
+        }
+    }
+}
+
+/**
+ * "Kan ik nu weg?" als één groot antwoord, voor de rit vanaf plek A (richting B als die er is).
+ * Gebruikt radar voor de komende 2 uur en daarna het model.
+ */
+@Composable
+private fun LeaveNow(state: UiState) {
+    val c = LocalWeer.current
+    val s = state.settings
+    val a = state.placeA ?: return
+    val f = state.bundle?.forecasts?.get(a.id) ?: return
+    val now = f.localNow()
+    val dur = s.rideMinutes
+    val mmNow = Rain.ride(f, now, dur)
+    val (bestT, bestMm) = Rain.best(f, now, dur)
+    val plan = Rides.plan(f, now, a, state.placeB, s)
+    val dryNow = mmNow < 0.1
+    WCard(Modifier.fillMaxWidth().reveal(1)) {
+        Label("Nu vertrekken · rit van $dur min vanaf ${a.name}")
+        Spacer(Modifier.height(6.dp))
+        BigNumber(if (dryNow) "Droog" else Rain.label(mmNow).replaceFirstChar { it.uppercase() },
+            44.sp, color = if (dryNow) c.text else c.rain)
+        Text(
+            when {
+                bestT == now && dryNow -> "Je blijft droog. Goed moment."
+                bestT == now -> "${Units.mm(mmNow)} mm onderweg; later wordt het niet beter."
+                else -> "Beter om ${Units.hm(bestT)}: ${Rain.label(bestMm)}" + (if (bestMm >= 0.05) " (${Units.mm(bestMm)} mm)" else "")
+            },
+            fontSize = 17.sp, fontWeight = FontWeight.Bold, color = if (bestT != now) c.rain else c.text,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        if (plan != null) {
+            Spacer(Modifier.height(6.dp))
+            Text(listOfNotNull(plan.wind?.label, plan.wear).joinToString(" · "), fontSize = 15.sp, color = c.muted)
         }
     }
 }

@@ -55,6 +55,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(i: Intent?) {
+        // Alleen in debug-builds: demo-data en thema via de launch-intent, voor automatische schermafbeeldingen
+        if (BuildConfig.DEBUG && i != null) {
+            if (i.getBooleanExtra("demo", false)) vm.demoSetup()
+            i.getStringExtra("theme")?.let { t -> vm.updateSettings { it.copy(theme = t) } }
+        }
         val tab = i?.getIntExtra(AlertWorker.EXTRA_TAB, -1) ?: -1
         if (tab >= 0) vm.openTab(tab)
     }

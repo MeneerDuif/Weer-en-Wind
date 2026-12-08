@@ -26,7 +26,7 @@ Geen account, geen advertenties, geen analytics, geen Google-diensten en geen lo
 | Week | 7 dagen per plek: min/max met temperatuurbalk, neerslag, kans, wind; dag 3+ gedimd (onzekerder); tik voor details |
 | Regen | Per kwartier (3 uur), buienbalk 24 uur, "Hoe nat word ik?", beste vertrekmoment, droge vensters |
 | Meldingen | Optioneel: regen op komst (radar, 10–90 min vooraf, niet 22–07 u) en KNMI code oranje/rood voor je provincie; controle elke 30 min via WorkManager |
-| Widgets | 2×1 (twee plekken, of nu → over 3 uur) en 4×2 (plus 12-uurscurve, regen en waarschuwing); zelfde fonts en sfeer als de app |
+| Widgets | Regenradar 4×1 (komende 2 uur bij plek A); 2×1 (twee plekken, of nu → over 3 uur) en 4×2 (plus 12-uurscurve, regen en waarschuwing); zelfde fonts en sfeer als de app |
 | Verversen | Bij openen als data ouder is dan 30 minuten |
 | Radar | Buienradar, per 5 min voor 2 uur (alleen plek A/B in NL/BE); gebruikt in zinnen, adviezen en "Hoe nat word ik?" |
 | Offline | Laatste data blijft zichtbaar met leeftijd; na 3 uur "verouderd" en de verwachting voor nu i.p.v. oude meting; automatisch opnieuw zodra er weer netwerk is |
@@ -65,6 +65,14 @@ Body-tekst in [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/
 - **Vorm:** geen kaartjes maar haarlijnen met een korte witte "tick", zoals een schaalverdeling; tabbalk met genummerde tabs (01–06) en een witte streep voor de actieve tab.
 - **Iconen:** eigen lijn-iconen; wit voor de vorm, één accentkleur voor wat telt (zon, druppels, sneeuw, bliksem).
 - **Beweging:** gestaffelde binnenkomst per scherm, temperatuurcurve en regenstaafjes die zich van links naar rechts tekenen, weekbalken die uitschuiven, zachte overgang tussen tabs.
+
+## Ritten (vaste vertrektijden)
+
+Stel in Opties → Ritten tot 4 vertrektijden in, elk met richting (A → B of B → A). Vandaag toont de volgende twee ritten: droog of nat (radar voor de komende 2 uur, daarna het model), temperatuur, wind op je route (tegen-, mee- of zijwind, berekend uit de richting van A naar B) en een kledingadvies. Optioneel een melding 20 minuten voor vertrek, ook op het vergrendelscherm. De Regen-tab begint met één groot antwoord: kun je nu weg, of is het straks beter?
+
+## Automatische schermafbeeldingen
+
+Bij elke push start `screenshots.yml` de debug-app op een Android-emulator (API 34) met twee demoplekken, maakt schermafbeeldingen van alle tabs en thema's en zet die met het netwerklogboek (`netlog.tsv`) en eventuele crashes op de branch `screenshots`.
 
 ## Bewust weggelaten (voor later)
 

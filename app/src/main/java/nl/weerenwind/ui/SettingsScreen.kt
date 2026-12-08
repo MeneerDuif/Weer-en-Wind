@@ -48,6 +48,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.core.content.ContextCompat
 import nl.weerenwind.data.Settings
+import nl.weerenwind.logic.Departure
+import nl.weerenwind.logic.Rides
+import android.app.TimePickerDialog
+import java.time.LocalTime
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -258,6 +262,39 @@ private fun AlertSection(state: UiState, vm: AppViewModel) {
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         if (need) { pending = change; launcher.launch(Manifest.permission.POST_NOTIFICATIONS) } else vm.updateSettings(change)
     }
+    Section("Ritten") {
+        val deps = Rides.parse(s.departures)
+        val nameA = state.placeA?.name ?: "A"
+        val nameB = state.placeB?.name ?: "B"
+        fun save(list: List<Departure>) = vm.updateSettings { it.copy(departures = Rides.format(list)) }
+        fun pick(initial: LocalTime, done: (LocalTime) -> Unit) =
+            TimePickerDialog(ctx, { _, h, m -> done(LocalTime.of(h, m)) }, initial.hour, initial.minute, true).show()
+        if (deps.isEmpty()) Text("Geen vaste vertrektijden. Voeg ze toe om op Vandaag je ritten te zien.", fontSize = 14.sp, color = c.muted)
+        deps.forEachIndexed { i, d ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                TextAction("%02d:%02d".format(d.time.hour, d.time.minute)) {
+                    pick(d.time) { t -> save(deps.toMutableList().also { it[i] = d.copy(time = t) }) }
+                }
+                Chip(if (d.forward) "$nameA → $nameB" else "$nameB → $nameA", false) {
+                    save(deps.toMutableList().also { it[i] = d.copy(forward = !d.forward) })
+                }
+                Box(Modifier.weight(1f))
+                TextAction("✕") { save(deps.filterIndexed { j, _ -> j != i }) }
+            }
+        }
+        if (deps.size < 4) TextAction("+ Vertrektijd") {
+            val forward = deps.size % 2 == 0
+            pick(if (forward) LocalTime.of(8, 15) else LocalTime.of(17, 30)) { t -> save(deps + Departure(t, forward)) }
+        }
+        if (deps.isNotEmpty()) {
+            Toggle("Alleen op werkdagen", s.weekdaysOnly) { v -> vm.updateSettings { it.copy(weekdaysOnly = v) } }
+            Toggle("Melding 20 min voor vertrek", s.departAlerts,
+                sub = "Eén regel, ook op je vergrendelscherm: droog of nat, temperatuur, wind op je route en wat je aantrekt.") { on ->
+                if (on) enable { it.copy(departAlerts = true) } else vm.updateSettings { it.copy(departAlerts = false) }
+            }
+        }
+    }
+
     Section("Meldingen") {
         Toggle("Regen op komst", s.rainAlerts,
             sub = "Via de radar, als het bij plek A of B binnen ${s.alertLeadMin} min gaat regenen. Niet tussen 22:00 en 07:00.") { on ->

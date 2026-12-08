@@ -87,3 +87,39 @@ class FeaturesTest {
         }
     }
 }
+
+class RidesTest {
+    private val a = Place("a", "Utrecht", "", 52.0907, 5.1214, "PDOK")
+    private val b = Place("b", "Amsterdam", "", 52.3728, 4.8936, "PDOK")
+
+    @Test fun parseAndFormat() {
+        val d = nl.weerenwind.logic.Rides.parse("17:30>BA, 08:15>AB, rommel")
+        assertEquals(2, d.size)
+        assertTrue(d[0].forward)
+        assertEquals("08:15>AB,17:30>BA", nl.weerenwind.logic.Rides.format(d))
+    }
+
+    @Test fun bearingAndWind() {
+        val br = nl.weerenwind.logic.Rides.bearing(a, b) // Utrecht → Amsterdam: ongeveer noordnoordwest
+        assertTrue("$br", br in 320.0..350.0)
+        // noordwestenwind (vandaan) en je rijdt naar het noordwesten → tegenwind
+        assertEquals("Tegenwind", nl.weerenwind.logic.Rides.windRel(315, br, 25.0).kind)
+        assertEquals("Meewind", nl.weerenwind.logic.Rides.windRel(135, br, 25.0).kind)
+        assertEquals("Zijwind", nl.weerenwind.logic.Rides.windRel(60, br, 25.0).kind)
+    }
+
+    @Test fun wear() {
+        val s = nl.weerenwind.data.Settings()
+        assertEquals("Jas", nl.weerenwind.logic.Rides.wear(8.0, false, 2, s))
+        assertEquals("Regenjas over je jas", nl.weerenwind.logic.Rides.wear(8.0, true, 2, s))
+        assertEquals("T-shirt", nl.weerenwind.logic.Rides.wear(24.0, false, 2, s))
+        assertEquals("Regenjas over je warme jas + handschoenen", nl.weerenwind.logic.Rides.wear(3.0, true, 2, s))
+    }
+
+    @Test fun upcomingSkipsWeekend() {
+        val fri = java.time.LocalDateTime.of(2026, 12, 11, 18, 0) // vrijdag
+        val deps = nl.weerenwind.logic.Rides.parse("08:15>AB,17:30>BA")
+        assertTrue(nl.weerenwind.logic.Rides.upcoming(deps, fri, true).isEmpty())
+        assertEquals(2, nl.weerenwind.logic.Rides.upcoming(deps, fri, false).size)
+    }
+}

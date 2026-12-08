@@ -27,6 +27,16 @@ import nl.weerenwind.data.Repo
 import nl.weerenwind.data.Settings
 import nl.weerenwind.widget.WeatherWidget
 
+/** Weer op een aangetikt punt van de kaart (niet opgeslagen). */
+data class Probe(
+    val lat: Double,
+    val lon: Double,
+    val name: String = "",
+    val forecast: nl.weerenwind.data.Forecast? = null,
+    val loading: Boolean = true,
+    val error: String? = null,
+)
+
 data class UiState(
     val settings: Settings = Settings(),
     val places: List<Place> = emptyList(),
@@ -37,6 +47,7 @@ data class UiState(
     val error: String? = null,
     val offline: Boolean = false,
     val pendingTab: Int? = null,
+    val probe: Probe? = null,
     val results: List<Place> = emptyList(),
     val searching: Boolean = false,
     val searchError: String? = null,
@@ -82,6 +93,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(offline = cm.activeNetwork == null) }
         runCatching { cm.registerDefaultNetworkCallback(netCallback) }
         AlertWorker.schedule(app)
+        nl.weerenwind.alerts.Departures.scheduleNext(app)
     }
 
     override fun onCleared() {
@@ -164,16 +176,41 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Huidige GPS-positie bewaren als plek; naam via PDOK (Nederland), anders "Mijn locatie". */
-    fun addHere(lat: Double, lon: Double) {
+    /** Verwachting voor een punt op de kaart: één verzoek naar Open-Meteo (+ PDOK voor de naam in NL). */
+    fun probe(lat: Double, lon: Double) {
+        _state.update { it.copy(probe = Probe(lat, lon)) }
         viewModelScope.launch(Dispatchers.IO) {
-            val probe = Place("", "", "", lat, lon, "GPS")
+            val tmp = Place("probe", "", "", lat, lon, "kaart")
+            val name = if (tmp.inRadarArea) runCatching { Api.reverse(ctx, lat, lon).first }.getOrDefault("") else ""
+            val res = runCatching { nl.weerenwind.data.Parse.forecasts(Api.forecast(ctx, listOf(tmp)), listOf("probe"))["probe"] }
+            _state.update { st ->
+                if (st.probe?.lat != lat || st.probe?.lon != lon) st
+                else st.copy(probe = Probe(lat, lon, name, res.getOrNull(), false, res.exceptionOrNull()?.let { friendly(it as? Exception ?: Exception(it)) }))
+            }
+        }
+    }
+
+    /** Debug: twee vaste plekken en vertrektijden, zodat schermafbeeldingen altijd iets laten zien. */
+    fun demoSetup() {
+        if (_state.value.places.isEmpty()) {
+            addPlace(Place("pdok:demo-utrecht", "Utrecht", "Plaats · Utrecht", 52.0907, 5.1214, "PDOK", "Utrecht"))
+            addPlace(Place("pdok:demo-amsterdam", "Amsterdam", "Plaats · Noord-Holland", 52.3728, 4.8936, "PDOK", "Noord-Holland"))
+        }
+        updateSettings { it.copy(departures = "08:15>AB,17:30>BA", weekdaysOnly = false) }
+    }
+
+    fun clearProbe() = _state.update { it.copy(probe = null) }
+
+    /** Huidige GPS-positie bewaren als plek; naam via PDOK (Nederland), anders "Mijn locatie". */
+    fun addHere(lat: Double, lon: Double, source: String = "GPS") {
+        viewModelScope.launch(Dispatchers.IO) {
+            val probe = Place("", "", "", lat, lon, source)
             val (name, province) = if (probe.inRadarArea) runCatching { Api.reverse(ctx, lat, lon) }.getOrDefault("" to "") else "" to ""
             val p = Place(
                 id = "gps:%.3f,%.3f".format(java.util.Locale.US, lat, lon),
-                name = name.ifBlank { "Mijn locatie" },
-                detail = "GPS · %.3f, %.3f".format(java.util.Locale.US, lat, lon),
-                lat = lat, lon = lon, source = "GPS", province = province,
+                name = name.ifBlank { if (source == "GPS") "Mijn locatie" else "Plek op de kaart" },
+                detail = "$source · %.3f, %.3f".format(java.util.Locale.US, lat, lon),
+                lat = lat, lon = lon, source = source, province = province,
             )
             kotlinx.coroutines.withContext(Dispatchers.Main) { addPlace(p) }
         }
@@ -237,6 +274,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             AlertWorker.createChannels(ctx)
         }
         if (old.theme != n.theme) WeatherWidget.updateAll(ctx)
+        if (old.departures != n.departures || old.departAlerts != n.departAlerts || old.weekdaysOnly != n.weekdaysOnly) {
+            AlertWorker.createChannels(ctx)
+            nl.weerenwind.alerts.Departures.scheduleNext(ctx)
+        }
     }
 
     fun log(): List<LogEntry> = Net.entries(ctx)

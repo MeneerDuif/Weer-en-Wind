@@ -35,6 +35,9 @@ object Repo {
             rainAlerts = p.getBoolean("rainAlerts", d.rainAlerts),
             warnAlerts = p.getBoolean("warnAlerts", d.warnAlerts),
             alertLeadMin = p.getInt("alertLeadMin", d.alertLeadMin),
+            departures = p.getString("departures", d.departures) ?: d.departures,
+            departAlerts = p.getBoolean("departAlerts", d.departAlerts),
+            weekdaysOnly = p.getBoolean("weekdaysOnly", d.weekdaysOnly),
         )
     }
 
@@ -55,6 +58,9 @@ object Repo {
             .putBoolean("rainAlerts", s.rainAlerts)
             .putBoolean("warnAlerts", s.warnAlerts)
             .putInt("alertLeadMin", s.alertLeadMin)
+            .putString("departures", s.departures)
+            .putBoolean("departAlerts", s.departAlerts)
+            .putBoolean("weekdaysOnly", s.weekdaysOnly)
             .apply()
     }
 

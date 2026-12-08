@@ -138,7 +138,7 @@ fun AppRoot(vm: AppViewModel, state: UiState) {
             ) { t ->
                 Box(Modifier.fillMaxSize()) {
                     when (t) {
-                        0 -> TodayScreen(state, vm) { back = 0; tab = TAB_PLACES }
+                        0 -> TodayScreen(state, vm, goSettings = { tab = 5 }) { back = 0; tab = TAB_PLACES }
                         1 -> HourlyScreen(state, vm)
                         2 -> WeekScreen(state)
                         3 -> RainScreen(state)

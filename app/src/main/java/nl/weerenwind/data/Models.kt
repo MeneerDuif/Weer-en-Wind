@@ -153,6 +153,10 @@ data class Settings(
     val rainAlerts: Boolean = false,
     val warnAlerts: Boolean = false,
     val alertLeadMin: Int = 30,
+    /** Vertrektijden als "08:15>AB,17:30>BA" (AB = van plek A naar B). */
+    val departures: String = "",
+    val departAlerts: Boolean = false,
+    val weekdaysOnly: Boolean = true,
 )
 
 data class LogEntry(val time: Long, val host: String, val purpose: String, val code: Int, val bytes: Int)

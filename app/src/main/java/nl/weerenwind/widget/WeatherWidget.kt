@@ -31,6 +31,7 @@ import nl.weerenwind.data.Warning
 import nl.weerenwind.logic.Alerts
 import nl.weerenwind.logic.Codes
 import nl.weerenwind.logic.Logic
+import nl.weerenwind.logic.RadarLogic
 import nl.weerenwind.logic.Units
 import nl.weerenwind.ui.Themes
 import nl.weerenwind.ui.WeerColors
@@ -50,12 +51,37 @@ class WeatherWidget : BaseWeatherWidget() {
             listOf(WeatherWidget::class.java, WeatherWidgetLarge::class.java).forEach { cls ->
                 mgr.getAppWidgetIds(ComponentName(ctx, cls)).forEach { WidgetRenderer.push(ctx, mgr, it) }
             }
+            mgr.getAppWidgetIds(ComponentName(ctx, RadarWidget::class.java)).forEach { WidgetRenderer.pushRadar(ctx, mgr, it) }
         }
     }
 }
 
 /** Groot (4×2): plekken bovenaan, temperatuurcurve en regen voor 12 uur, waarschuwing als die er is. */
 class WeatherWidgetLarge : BaseWeatherWidget()
+
+/** Regenradar (4×1): neerslag per 5 minuten voor de komende 2 uur bij plek A, met één zin. */
+class RadarWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, mgr: AppWidgetManager, ids: IntArray) {
+        ids.forEach { WidgetRenderer.pushRadar(context, mgr, it) }
+        val b = Repo.loadBundle(context)
+        if ((b == null || System.currentTimeMillis() - b.radarAt > 10 * 60_000) && Repo.slotPlaces(context).isNotEmpty()) {
+            val pending = goAsync()
+            thread {
+                try {
+                    Repo.refreshExtras(context, radar = true, warnings = false)
+                    ids.forEach { WidgetRenderer.pushRadar(context, mgr, it) }
+                } catch (_: Exception) {
+                } finally {
+                    pending.finish()
+                }
+            }
+        }
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, mgr: AppWidgetManager, id: Int, newOptions: Bundle) {
+        WidgetRenderer.pushRadar(context, mgr, id)
+    }
+}
 
 open class BaseWeatherWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, mgr: AppWidgetManager, ids: IntArray) {
@@ -100,13 +126,88 @@ object WidgetRenderer {
         mgr.updateAppWidget(id, v)
     }
 
-    private class Fonts(ctx: Context, terminal: Boolean) {
-        val mono: Typeface = ResourcesCompat.getFont(ctx, R.font.plex_mono) ?: Typeface.MONOSPACE
-        private val light: Typeface = ResourcesCompat.getFont(ctx, R.font.plex_mono_light) ?: mono
-        val serif: Typeface = if (terminal) light else ResourcesCompat.getFont(ctx, R.font.instrument_serif) ?: Typeface.SERIF
-        val italic: Typeface = if (terminal) mono else ResourcesCompat.getFont(ctx, R.font.instrument_serif_italic) ?: Typeface.SERIF
-        val monoMed: Typeface = ResourcesCompat.getFont(ctx, R.font.plex_mono_medium) ?: Typeface.MONOSPACE
+    fun pushRadar(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        val o = mgr.getAppWidgetOptions(id)
+        val wDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).takeIf { it > 0 } ?: 250
+        val hDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).takeIf { it > 0 } ?: 70
+        val (bmp, desc) = try { renderRadar(ctx, wDp, hDp) } catch (_: Exception) { return }
+        val v = RemoteViews(ctx.packageName, R.layout.widget_image)
+        v.setImageViewBitmap(R.id.img, bmp)
+        v.setContentDescription(R.id.img, desc)
+        val intent = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra(nl.weerenwind.alerts.AlertWorker.EXTRA_TAB, nl.weerenwind.alerts.AlertWorker.TAB_RAIN)
+        val pi = PendingIntent.getActivity(ctx, 3, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        v.setOnClickPendingIntent(R.id.root, pi)
+        mgr.updateAppWidget(id, v)
     }
+
+    fun renderRadar(ctx: Context, wDp: Int, hDp: Int): Pair<Bitmap, String> {
+        val d = ctx.resources.displayMetrics.density
+        val u = min(d, min(1400f / wDp, 900f / hDp))
+        val w = (wDp * u).toInt().coerceAtLeast(10)
+        val h = (hDp * u).toInt().coerceAtLeast(10)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(bmp)
+        val s = Repo.loadSettings(ctx)
+        val dark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val c = Themes.byId(s.theme, dark)
+        val f = Fonts(ctx, c.terminal)
+        background(cv, w, h, u, c, c.rain.toArgb())
+        val pad = 14 * u
+        val a = Repo.slotPlaces(ctx).firstOrNull()
+        val fc = a?.let { Repo.loadBundle(ctx)?.forecasts?.get(it.id) }
+        val now = java.time.LocalDateTime.now(Repo.AMS)
+        val pts = fc?.radarFor(now)?.filter { it.time.plusMinutes(5).isAfter(now) }.orEmpty()
+        val title = paint(f.monoMed, 11 * u, c.muted.toArgb())
+        text(cv, ellipsize("Regen · ${a?.name ?: "geen plek"}", title, w - 2 * pad), pad, pad + 8 * u, title)
+        if (pts.size < 3) {
+            val p = paint(f.italic, 16 * u, c.muted.toArgb())
+            text(cv, if (a == null) "Voeg een plek toe." else "Radar niet beschikbaar", pad, h / 2f + 12 * u, p)
+            return bmp to "Regenradar: niet beschikbaar."
+        }
+        val sentence = RadarLogic.summary(pts, now) ?: "Droog de komende 2 uur"
+        val sp = paint(f.monoMed, 15 * u, (if (pts.any { it.mmh >= RadarLogic.WET }) c.rain else c.text).toArgb())
+        sp.typeface = ResourcesCompat.getFont(ctx, if (c.terminal) R.font.plex_mono_medium else R.font.atkinson_bold) ?: sp.typeface
+        text(cv, ellipsize(sentence, sp, w - 2 * pad), pad, pad + 28 * u, sp)
+        // staafjes
+        val top = pad + 38 * u
+        val base = h - pad - 12 * u
+        if (base - top > 8 * u) {
+            val n = pts.size
+            val gap = 2 * u
+            val bw = (w - 2 * pad - gap * (n - 1)) / n
+            val bar = Paint()
+            pts.forEachIndexed { i, pt ->
+                val x = pad + i * (bw + gap)
+                bar.color = c.faint.toArgb()
+                cv.drawRect(x, base - u, x + bw, base, bar)
+                if (pt.mmh >= 0.05) {
+                    val bh = (pt.mmh / 4.0).coerceIn(0.08, 1.0).toFloat() * (base - top)
+                    bar.color = c.rain.toArgb()
+                    cv.drawRect(x, base - bh, x + bw, base, bar)
+                }
+            }
+            val lbl = paint(f.mono, 10 * u, c.muted.toArgb())
+            val l0 = Units.hm(pts.first().time); val l1 = Units.hm(pts.last().time.plusMinutes(5))
+            text(cv, l0, pad, h - pad + 2 * u, lbl)
+            text(cv, l1, w - pad - lbl.measureText(l1), h - pad + 2 * u, lbl)
+        }
+        return bmp to "Regenradar ${a?.name}: $sentence."
+    }
+
+    /** Rustig: serif alleen voor de temperatuur, Atkinson voor de rest; mono alleen in Nostromo. */
+    private class Fonts(ctx: Context, terminal: Boolean) {
+        private val plex: Typeface = ResourcesCompat.getFont(ctx, R.font.plex_mono) ?: Typeface.MONOSPACE
+        private val plexMed: Typeface = ResourcesCompat.getFont(ctx, R.font.plex_mono_medium) ?: plex
+        private val plexLight: Typeface = ResourcesCompat.getFont(ctx, R.font.plex_mono_light) ?: plex
+        private val sans: Typeface = ResourcesCompat.getFont(ctx, R.font.atkinson) ?: Typeface.SANS_SERIF
+        private val sansBold: Typeface = ResourcesCompat.getFont(ctx, R.font.atkinson_bold) ?: sans
+        val mono: Typeface = if (terminal) plex else sans
+        val monoMed: Typeface = if (terminal) plexMed else sansBold
+        val serif: Typeface = if (terminal) plexLight else ResourcesCompat.getFont(ctx, R.font.instrument_serif) ?: Typeface.SERIF
+        val italic: Typeface = if (terminal) plex else sansBold
+    }
+
 
     /** Tekent de widget als afbeelding en geeft ook een beschrijving voor schermlezers terug. */
     fun render(ctx: Context, wDp: Int, hDp: Int): Pair<Bitmap, String> {
@@ -195,7 +296,7 @@ object WidgetRenderer {
         val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = moodColor(fc, c).toArgb() }
         cv.drawCircle(x + 3 * u, top - 3 * u, 3 * u, dot)
         val np = mono(f.monoMed, 9 * u, c.text.toArgb())
-        text(cv, ellipsize(p.name.uppercase(), np, w - 12 * u), x + 11 * u, top, np)
+        text(cv, ellipsize(if (c.terminal) p.name.uppercase() else p.name, np, w - 12 * u), x + 11 * u, top, np)
         if (fc == null) {
             text(cv, "–", x, top + tempSize, paint(f.serif, tempSize, c.muted.toArgb()))
             return
@@ -300,7 +401,7 @@ object WidgetRenderer {
         typeface = tf; textSize = size; this.color = color
     }
 
-    private fun mono(tf: Typeface, size: Float, color: Int) = paint(tf, size, color).apply { letterSpacing = 0.12f }
+    private fun mono(tf: Typeface, size: Float, color: Int) = paint(tf, size, color).apply { letterSpacing = if (tf == Typeface.MONOSPACE || size < 0) 0.12f else 0.02f }
 
     private fun text(cv: Canvas, s: String, x: Float, baseline: Float, p: Paint) = cv.drawText(s, x, baseline, p)
 

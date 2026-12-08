@@ -313,7 +313,12 @@ fun MapScreen(state: UiState, vm: AppViewModel) {
                         }
                     }
                     .pointerInput(w, h) {
-                        detectTapGestures(onDoubleTap = { o ->
+                        detectTapGestures(onTap = { o ->
+                            val wPx = basePx * 2f.pow(zoom)
+                            val x = cx + (o.x - w / 2) / wPx
+                            val y = cy + (o.y - h / 2) / wPx
+                            vm.probe(yToLat(y), xToLon(((x % 1.0) + 1.0) % 1.0))
+                        }, onDoubleTap = { o ->
                             val wOld = basePx * 2f.pow(zoom)
                             val nz = (zoom + 1f).coerceAtMost(MAX_ZOOM)
                             val wNew = basePx * 2f.pow(nz)
@@ -351,6 +356,11 @@ fun MapScreen(state: UiState, vm: AppViewModel) {
                         androidx.compose.ui.geometry.Size(l.size.width + 8.dp.toPx(), l.size.height + 2.dp.toPx()))
                     drawText(l, topLeft = lo)
                 }
+                state.probe?.let { pr ->
+                    val o = screen(pr.lat, pr.lon)
+                    drawCircle(c.bg, 9.dp.toPx(), o)
+                    drawCircle(c.warm, 7.dp.toPx(), o, style = Stroke(2.5.dp.toPx()))
+                }
                 me?.let { l ->
                     val o = screen(l.latitude, l.longitude)
                     drawCircle(c.rain.copy(alpha = 0.35f * (1f - pulse)), (8 + 22 * pulse).dp.toPx(), o)
@@ -373,6 +383,7 @@ fun MapScreen(state: UiState, vm: AppViewModel) {
             // Onderbalk: tijd, afspelen, status
             Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(c.bg.copy(alpha = 0.82f)).padding(horizontal = 16.dp, vertical = 10.dp)) {
                 (locMsg ?: radarError)?.let { Text(it, fontSize = 14.sp, color = c.muted) }
+                state.probe?.let { pr -> ProbeCard(pr, state, vm) }
                 me?.let { l ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Je bent hier", fontSize = 14.sp, color = c.text, modifier = Modifier.weight(1f))
@@ -471,3 +482,35 @@ object Locate {
     }
 }
 
+/** Kaartje met het weer op het aangetikte punt. */
+@Composable
+private fun ProbeCard(pr: nl.weerenwind.Probe, state: UiState, vm: AppViewModel) {
+    val c = LocalWeer.current
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(pr.name.ifBlank { "%.2f, %.2f".format(java.util.Locale.US, pr.lat, pr.lon) }, fontSize = 15.sp,
+                fontWeight = FontWeight.Bold, color = c.text, modifier = Modifier.weight(1f), maxLines = 1)
+            TextAction("✕") { vm.clearProbe() }
+        }
+        val f = pr.forecast
+        when {
+            pr.loading -> Text("Weer ophalen…", fontSize = 14.sp, color = c.muted)
+            f == null -> Text(pr.error ?: "Geen verwachting", fontSize = 14.sp, color = c.warn)
+            else -> {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    WeatherIcon(f.current.code, f.current.isDay, 28.dp)
+                    Spacer(8)
+                    Text(Units.temp(f.current.temp), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = c.text)
+                    Spacer(12)
+                    Text(nl.weerenwind.logic.Logic.summary(f, state.settings), fontSize = 15.sp, color = c.text,
+                        modifier = Modifier.weight(1f), maxLines = 2)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Voelt ${Units.temp(f.current.feels)} · ${Units.wind(f.current.wind, state.settings.windUnit)} ${Units.compass(f.current.dir)}",
+                        fontSize = 14.sp, color = c.muted, modifier = Modifier.weight(1f))
+                    TextAction("Bewaar als plek") { vm.addHere(pr.lat, pr.lon, "Kaart"); vm.clearProbe() }
+                }
+            }
+        }
+    }
+}
