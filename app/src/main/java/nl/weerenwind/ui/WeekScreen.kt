@@ -142,7 +142,7 @@ private fun DayRow(d: Day, label: String, lo: Double, hi: Double) {
                 Offset(start, 0f), Size(w, size.height), r,
             )
         }
-        BigNumber(Units.temp(d.tMax), 22.sp, Modifier.col(38.dp))
+        Text(Units.temp(d.tMax), Modifier.col(38.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text, style = Tnum)
     }
 }
 

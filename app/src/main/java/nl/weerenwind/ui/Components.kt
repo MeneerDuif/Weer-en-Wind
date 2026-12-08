@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -76,6 +78,14 @@ fun Modifier.col(w: Dp): Modifier = this.width(w * LocalDensity.current.fontScal
 
 @Composable
 fun scaled(w: Dp): Dp = w * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
+
+/** Hoofdletters alleen in het terminalthema; elders gewone zinsbouw (rustiger en sneller te lezen). */
+@Composable
+fun caps(s: String): String = if (LocalWeer.current.terminal) s.uppercase() else s
+
+/** Letterspatiëring: ruim in het terminalthema, normaal elders. */
+@Composable
+fun track(terminal: TextUnit = 1.4.sp): TextUnit = if (LocalWeer.current.terminal) terminal else 0.sp
 
 /** Cijfers met vaste breedte, zodat kolommen netjes uitlijnen. */
 val Tnum: TextStyle
@@ -151,10 +161,11 @@ fun WCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> 
 }
 
 @Composable
-fun Label(text: String, modifier: Modifier = Modifier, color: Color = LocalWeer.current.muted, size: TextUnit = 10.sp) {
+fun Label(text: String, modifier: Modifier = Modifier, color: Color = LocalWeer.current.muted, size: TextUnit = 13.sp) {
+    val c = LocalWeer.current
     Text(
-        text.uppercase(), modifier = modifier, color = color, fontSize = size, letterSpacing = 1.6.sp,
-        maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium, fontFamily = Type.mono,
+        caps(text), modifier = modifier, color = color, fontSize = if (c.terminal) size * 0.8f else size, letterSpacing = track(1.6.sp),
+        maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, fontFamily = Type.body(c),
     )
 }
 
@@ -163,9 +174,9 @@ fun Label(text: String, modifier: Modifier = Modifier, color: Color = LocalWeer.
 fun Voice(text: String, modifier: Modifier = Modifier, size: TextUnit = 20.sp, color: Color = LocalWeer.current.text) {
     val sz = capSp(size, 1.6f)
     val term = LocalWeer.current.terminal
-    Text(if (term) "> " + text.uppercase() else text, modifier = modifier, fontFamily = Type.display(LocalWeer.current),
-        fontStyle = if (term) FontStyle.Normal else FontStyle.Italic,
-        fontSize = if (term) sz * 0.72f else sz, lineHeight = sz * (if (term) 0.95f else 1.15f), color = color)
+    Text(if (term) "> " + text.uppercase() else text, modifier = modifier, fontFamily = Type.body(LocalWeer.current),
+        fontWeight = if (term) FontWeight.Normal else FontWeight.Bold,
+        fontSize = if (term) sz * 0.72f else sz * 0.82f, lineHeight = sz * (if (term) 0.95f else 1.05f), color = color)
 }
 
 /** Groot getal in de serif. */
@@ -201,7 +212,8 @@ fun ScreenTitle(title: String, kicker: String? = null, trailing: @Composable () 
 fun TextAction(text: String, enabled: Boolean = true, onClick: () -> Unit) {
     val c = LocalWeer.current
     Text(
-        text.uppercase(), fontFamily = Type.mono, fontSize = 11.sp, letterSpacing = 1.4.sp,
+        caps(text), fontFamily = Type.body(LocalWeer.current), fontSize = 14.sp, letterSpacing = track(),
+        fontWeight = FontWeight.Bold,
         color = if (enabled) c.text else c.faint,
         modifier = Modifier.minimumInteractiveComponentSize().clip(RoundedCornerShape(2.dp))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
@@ -224,7 +236,7 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 10.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text.uppercase(), fontSize = 11.sp, letterSpacing = 1.2.sp, fontFamily = Type.mono,
+        Text(caps(text), fontSize = 14.sp, letterSpacing = track(1.2.sp), fontFamily = Type.body(LocalWeer.current),
             color = if (selected) c.bg else c.muted)
     }
 }
@@ -252,9 +264,25 @@ fun AdviceRow(a: Advice) {
         }.padding(start = 9.dp),
     ) {
         Column {
-            Text(a.title.uppercase(), fontSize = 11.sp, letterSpacing = 1.2.sp, color = col, fontWeight = FontWeight.Medium)
-            Text(a.detail, fontSize = 11.sp, color = c.muted, lineHeight = 14.sp)
+            Text(caps(a.title), fontSize = 14.sp, letterSpacing = track(1.2.sp), color = col, fontWeight = FontWeight.Bold)
+            Text(a.detail, fontSize = 13.sp, color = c.muted, lineHeight = 17.sp)
         }
+    }
+}
+
+/** Advies als compact label: gekleurde stip + korte titel. */
+@Composable
+fun AdvicePill(a: Advice) {
+    val c = LocalWeer.current
+    val col = adviceColor(a.kind)
+    val shape = RoundedCornerShape(50)
+    Row(
+        Modifier.border(1.dp, col.copy(alpha = 0.6f), shape).padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(7.dp).clip(CircleShape).background(col))
+        HGap(6)
+        Text(caps(a.title), fontSize = 13.sp, color = c.text, fontWeight = FontWeight.Bold, letterSpacing = track(1.sp))
     }
 }
 
@@ -293,7 +321,7 @@ fun Bars(values: List<Double>, probs: List<Int>?, maxMm: Double, modifier: Modif
 @Composable
 fun BarLabels(labels: List<String>) {
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        labels.forEach { Text(it, fontSize = 10.sp, color = LocalWeer.current.faint, style = Tnum) }
+        labels.forEach { Text(it, fontSize = 12.sp, color = LocalWeer.current.muted, style = Tnum) }
     }
 }
 

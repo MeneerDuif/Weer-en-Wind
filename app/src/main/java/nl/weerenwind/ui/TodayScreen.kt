@@ -32,6 +32,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -63,6 +65,7 @@ fun TodayScreen(state: UiState, vm: AppViewModel, goPlaces: () -> Unit) {
     val c = LocalWeer.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
         ScreenTitle("Vandaag", kicker = LocalDate.now().format(KICKER)) {
+            TextAction("Plekken", onClick = goPlaces)
             TextAction(if (state.loading) "Bezig…" else "↻ Ververs", enabled = !state.loading) { vm.refresh() }
         }
         StatusLine(state) { vm.refresh() }
@@ -133,7 +136,7 @@ fun StatusLine(state: UiState, onRetry: () -> Unit) {
             Box(Modifier.size(6.dp).clip(CircleShape).background(c.warn))
             HGap(8)
         }
-        Text(txt.uppercase(), fontSize = 10.sp, letterSpacing = 1.2.sp, color = col, modifier = Modifier.weight(1f))
+        Text(caps(txt), fontSize = 13.sp, letterSpacing = track(1.2.sp), color = col, modifier = Modifier.weight(1f))
         if (retry) TextAction("Opnieuw", onClick = onRetry)
     }
 }
@@ -164,13 +167,14 @@ fun WarningBanner(w: Warning, places: List<Place>, modifier: Modifier = Modifier
             .padding(start = 10.dp, top = 2.dp, bottom = 2.dp),
     ) {
         Column {
-            Text("${Alerts.codeName(w.level)} · ${w.event}".uppercase(), fontSize = 11.sp, letterSpacing = 1.2.sp,
-                color = col, fontWeight = FontWeight.Medium)
-            Text("${w.area} (${places.joinToString { it.name }}) $period".trim(), fontSize = 11.sp, color = c.muted)
+            Text(caps("${Alerts.codeName(w.level)} · ${w.event}"), fontSize = 15.sp, letterSpacing = track(1.2.sp),
+                color = col, fontWeight = FontWeight.Bold)
+            Text("${w.area} (${places.joinToString { it.name }}) $period".trim(), fontSize = 13.sp, color = c.muted)
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Dial(place: Place, f: Forecast?, s: Settings, compact: Boolean, stale: Boolean, modifier: Modifier) {
     val c = LocalWeer.current
@@ -182,37 +186,38 @@ private fun Dial(place: Place, f: Forecast?, s: Settings, compact: Boolean, stal
             Logic.advice(it, s).joinToString(" ") { a -> "${a.title}: ${a.detail}." }
     } ?: "${place.name}: nog geen data"
     Column(modifier.clearAndSetSemantics { contentDescription = spoken }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(6.dp).clip(CircleShape).background(moodColor(f, c)))
-            HGap(6)
-            Label(place.name, color = c.text)
-        }
+        Label(place.name, color = c.muted, size = 15.sp)
         if (f == null) {
             Gap(10)
             Text("Nog geen data", color = c.muted, fontSize = 13.sp)
             return@Column
         }
         val cur = f.nowEstimate(stale)
-        Gap(10)
-        WeatherIcon(cur.code, cur.isDay, if (compact) 34.dp else 44.dp)
-        BigNumber(Units.temp(cur.temp), if (compact) 76.sp else 104.sp, Modifier.padding(top = 2.dp))
-        Text((if (stale) "VERWACHT · " else "") + "VOELT ${Units.temp(cur.feels)} · ${Codes.text(cur.code).uppercase()}", fontSize = 10.sp,
-            letterSpacing = 1.sp, color = c.muted, lineHeight = 14.sp)
-        Gap(14)
-        Voice(Logic.summary(f, s) + ".", size = if (compact) 19.sp else 24.sp)
-        Gap(12)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            WindArrow(cur.dir)
-            HGap(6)
-            Text("${Units.wind(cur.wind, s.windUnit)} ${Units.compass(cur.dir)}".uppercase(), fontSize = 11.sp,
-                color = c.muted, letterSpacing = 0.8.sp)
+        // 1. Hoe warm en hoe ziet het eruit — groot, in één oogopslag
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+            WeatherIcon(cur.code, cur.isDay, if (compact) 36.dp else 48.dp)
+            HGap(if (compact) 8 else 12)
+            BigNumber(Units.temp(cur.temp), if (compact) 64.sp else 96.sp)
         }
+        // 2. Wat gaat er gebeuren — één heldere zin
+        Gap(6)
+        Voice(Logic.summary(f, s), size = if (compact) 20.sp else 26.sp)
+        // 3. Details, rustig en klein
+        Gap(8)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text((if (stale) "Verwacht · " else "") + "Voelt ${Units.temp(cur.feels)}", fontSize = 14.sp, color = c.muted)
+            HGap(10)
+            WindArrow(cur.dir, size = 12.dp)
+            HGap(4)
+            Text("${Units.wind(cur.wind, s.windUnit)} ${Units.compass(cur.dir)}", fontSize = 14.sp, color = c.muted, maxLines = 1)
+        }
+        // 4. Adviezen als korte labels; de uitleg staat in de schermlezertekst en op de Regen-tab
         val advice = Logic.advice(f, s)
-        Gap(4)
-        if (advice.isEmpty()) {
-            Gap(6)
-            Text("Geen bijzonderheden", fontSize = 11.sp, color = c.faint)
-        } else advice.forEach { AdviceRow(it) }
+        Gap(10)
+        if (advice.isEmpty()) Text("Niets bijzonders", fontSize = 14.sp, color = c.faint)
+        else FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            advice.forEach { AdvicePill(it) }
+        }
     }
 }
 
@@ -239,8 +244,8 @@ private fun NextHours(place: Place, f: Forecast, s: Settings, modifier: Modifier
         val rain = c.rain
         val faint = c.faint
         val measurer = rememberTextMeasurer()
-        val tempStyle = TextStyle(fontFamily = Type.mono, fontSize = 10.sp, color = c.text)
-        val hourStyle = TextStyle(fontFamily = Type.mono, fontSize = 9.sp, color = c.faint)
+        val tempStyle = TextStyle(fontFamily = Type.body(c), fontSize = 12.sp, color = c.text, fontWeight = FontWeight.Bold)
+        val hourStyle = TextStyle(fontFamily = Type.body(c), fontSize = 12.sp, color = c.muted)
         val spoken = "Komende 12 uur: temperatuur van ${Units.temp(tMin)} tot ${Units.temp(hrs.maxOf { it.temp })}. " +
             hrs.filter { it.precip >= s.rainMm }.let { w ->
                 if (w.isEmpty()) "Geen neerslag van betekenis." else "Neerslag rond ${w.joinToString { Units.hm(it.time.minusHours(1)) }}."
@@ -265,7 +270,7 @@ private fun NextHours(place: Place, f: Forecast, s: Settings, modifier: Modifier
             }
             // uurlabels staan altijd; lijn, punten en staafjes tekenen zich van links naar rechts
             hrs.forEachIndexed { i, h ->
-                if (i % 2 == 0) {
+                if (i % 3 == 0) {
                     val l = measurer.measure("%02d".format(h.time.minusHours(1).hour), hourStyle)
                     drawText(l, topLeft = Offset(x(i) - l.size.width / 2f, size.height - l.size.height))
                 }
@@ -274,8 +279,8 @@ private fun NextHours(place: Place, f: Forecast, s: Settings, modifier: Modifier
                 drawPath(path, text, style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round))
                 hrs.forEachIndexed { i, h ->
                     val pt = Offset(x(i), y(h.temp))
-                    drawCircle(text, if (i % 2 == 0) 2.2.dp.toPx() else 1.2.dp.toPx(), pt)
-                    if (i % 2 == 0) {
+                    drawCircle(text, if (i % 3 == 0) 2.4.dp.toPx() else 1.2.dp.toPx(), pt)
+                    if (i % 3 == 0) {
                         val l = measurer.measure(Units.temp(h.temp), tempStyle)
                         drawText(l, topLeft = Offset(pt.x - l.size.width / 2f, pt.y - l.size.height - 3.dp.toPx()))
                     }

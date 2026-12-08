@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import nl.weerenwind.AppViewModel
@@ -73,12 +74,12 @@ fun HourlyScreen(state: UiState, vm: AppViewModel) {
 private fun HeaderRow() {
     val c = LocalWeer.current
     Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-        Text("UUR", Modifier.col(44.dp), fontSize = 10.sp, color = c.faint)
+        Text(caps("Uur"), Modifier.col(44.dp), fontSize = 12.sp, color = c.muted)
         Text("", Modifier.col(30.dp))
-        Text("TEMP", Modifier.col(50.dp), fontSize = 10.sp, color = c.faint)
-        Text("MM", Modifier.col(48.dp), fontSize = 10.sp, color = c.faint)
-        Text("KANS", Modifier.col(48.dp), fontSize = 10.sp, color = c.faint)
-        Text("WIND", Modifier.weight(1f), fontSize = 10.sp, color = c.faint)
+        Text(caps("Temp"), Modifier.col(50.dp), fontSize = 12.sp, color = c.muted)
+        Text(caps("mm"), Modifier.col(48.dp), fontSize = 12.sp, color = c.muted)
+        Text(caps("Kans"), Modifier.col(48.dp), fontSize = 12.sp, color = c.muted)
+        Text(caps("Wind"), Modifier.weight(1f), fontSize = 12.sp, color = c.muted)
     }
     HorizontalDivider(thickness = 1.dp, color = c.border)
 }
@@ -104,7 +105,7 @@ private fun HourRow(h: Hour, s: Settings) {
     Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.col(44.dp), fontSize = 14.sp, color = c.muted, style = Tnum)
         Box(Modifier.col(30.dp)) { WeatherIcon(h.code, h.isDay, 20.dp) }
-        BigNumber(Units.temp(h.temp), 20.sp, Modifier.col(50.dp))
+        Text(Units.temp(h.temp), Modifier.col(50.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text, style = Tnum)
         Text(if (h.precip >= 0.05) Units.mm(h.precip) else "–", Modifier.col(48.dp), fontSize = 14.sp,
             color = if (h.precip >= 0.1) c.rain else c.faint, style = Tnum)
         Text("${h.prob}%", Modifier.col(48.dp), fontSize = 14.sp,

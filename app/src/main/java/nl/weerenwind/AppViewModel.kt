@@ -164,6 +164,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Huidige GPS-positie bewaren als plek; naam via PDOK (Nederland), anders "Mijn locatie". */
+    fun addHere(lat: Double, lon: Double) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val probe = Place("", "", "", lat, lon, "GPS")
+            val (name, province) = if (probe.inRadarArea) runCatching { Api.reverse(ctx, lat, lon) }.getOrDefault("" to "") else "" to ""
+            val p = Place(
+                id = "gps:%.3f,%.3f".format(java.util.Locale.US, lat, lon),
+                name = name.ifBlank { "Mijn locatie" },
+                detail = "GPS · %.3f, %.3f".format(java.util.Locale.US, lat, lon),
+                lat = lat, lon = lon, source = "GPS", province = province,
+            )
+            kotlinx.coroutines.withContext(Dispatchers.Main) { addPlace(p) }
+        }
+    }
+
     fun addPlace(p: Place) {
         val s = _state.value
         if (s.places.any { it.id == p.id }) return

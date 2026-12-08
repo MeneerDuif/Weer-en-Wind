@@ -41,6 +41,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -51,11 +52,20 @@ import java.text.SimpleDateFormat
 import java.util.Date
 
 @Composable
-fun SettingsScreen(state: UiState, vm: AppViewModel) {
+fun SettingsScreen(state: UiState, vm: AppViewModel, openPlaces: () -> Unit) {
     val c = LocalWeer.current
     val s = state.settings
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
         ScreenTitle("Opties", kicker = "Thema · drempels · privacy")
+
+        Section("Plekken") {
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = openPlaces).padding(vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(state.places.joinToString { it.name }.ifBlank { "Nog geen plekken" }, fontSize = 15.sp, color = c.text,
+                    modifier = Modifier.weight(1f), maxLines = 1)
+                Text("Beheren →", fontSize = 14.sp, color = c.muted, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            }
+        }
 
         Section("Thema") {
             ThemeRow("systeem", "Volgt het systeem (AMOLED / Licht)", Themes.amoled, s.theme == "systeem") {
@@ -113,11 +123,15 @@ fun SettingsScreen(state: UiState, vm: AppViewModel) {
 
         Section("Over") {
             Text(
-                "artyweather · geen account, geen advertenties, geen analytics, geen Google-diensten, geen locatie.\n\n" +
+                "artyweather · geen account, geen advertenties, geen analytics, geen Google-diensten. Locatie alleen op verzoek.\n\n" +
                     "Weerdata: Open-Meteo.com (CC BY 4.0), voor Nederland o.a. KNMI HARMONIE. " +
                     "Radar: Buienradar (alleen plek A en B, coördinaten afgerond op ~1 km). " +
                     "Waarschuwingen: KNMI via MeteoAlarm (zonder locatie; de app kiest zelf jouw provincie). " +
                     "Zoeken: PDOK Locatieserver (Kadaster/BZK) en Open-Meteo Geocoding. " +
+                    "Kaart: © OpenStreetMap-bijdragers en CARTO; radarkaart: RainViewer (persoonlijk gebruik). " +
+                    "De kaarttegels die je bekijkt verraden ongeveer welk gebied je bekijkt. " +
+                    "Je GPS-positie wordt alleen bepaald als je op de kaart op ◎ tikt en verlaat het toestel niet, " +
+                    "behalve als je 'Bewaar als plek' kiest (dan voor de plaatsnaam naar PDOK en voor de verwachting naar Open-Meteo). " +
                     "De gratis Open-Meteo-API is alleen voor niet-commercieel gebruik.",
                 fontSize = 13.sp, color = c.muted,
             )
@@ -181,7 +195,7 @@ private fun Toggle(label: String, value: Boolean, sub: String? = null, onChange:
     ) {
         Column(Modifier.weight(1f)) {
             Text(label, fontSize = 14.sp, color = c.text)
-            if (sub != null) Text(sub, fontSize = 11.sp, color = c.muted, lineHeight = 14.sp)
+            if (sub != null) Text(sub, fontSize = 13.sp, color = c.muted, lineHeight = 17.sp)
         }
         Switch(
             checked = value, onCheckedChange = null,
@@ -206,12 +220,22 @@ private fun PrivacyLog(vm: AppViewModel) {
         if (open) {
             if (entries.isEmpty()) Text("Nog geen verzoeken.", fontSize = 13.sp, color = c.faint)
             val fmt = SimpleDateFormat("EEE d MMM HH:mm", Units.NL)
-            Text("${entries.size} verzoeken", fontSize = 12.sp, color = c.faint)
-            entries.take(200).forEach { e ->
+            Text("${entries.size} verzoeken", fontSize = 13.sp, color = c.faint)
+            // Opeenvolgende verzoeken met hetzelfde doel (zoals kaarttegels) samen op één regel
+            val groups = mutableListOf<MutableList<LogEntry>>()
+            entries.forEach { e ->
+                val g = groups.lastOrNull()
+                if (g != null && g[0].host == e.host && g[0].purpose == e.purpose && (e.code in 200..299) == (g[0].code in 200..299)) g += e
+                else groups += mutableListOf(e)
+            }
+            groups.take(150).forEach { g ->
+                val e = g[0]
                 Column(Modifier.padding(vertical = 5.dp)) {
-                    Text("${fmt.format(Date(e.time))} · ${e.host}", fontSize = 12.sp, color = c.text, style = Tnum)
-                    Text("${e.purpose} · ${if (e.code in 200..299) "ok" else "fout ${e.code}"} · ${e.bytes / 1024} kB",
-                        fontSize = 11.sp, color = if (e.code in 200..299) c.muted else c.warn)
+                    Text("${fmt.format(Date(e.time))} · ${e.host}", fontSize = 13.sp, color = c.text, style = Tnum)
+                    Text(
+                        (if (g.size > 1) "${g.size}× " else "") + "${e.purpose} · ${if (e.code in 200..299) "ok" else "fout ${e.code}"} · ${g.sumOf { it.bytes } / 1024} kB",
+                        fontSize = 13.sp, color = if (e.code in 200..299) c.muted else c.warn,
+                    )
                 }
             }
         }

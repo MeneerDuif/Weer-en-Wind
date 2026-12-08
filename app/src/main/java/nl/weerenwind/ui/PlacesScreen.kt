@@ -41,14 +41,14 @@ import nl.weerenwind.UiState
 import nl.weerenwind.data.Place
 
 @Composable
-fun PlacesScreen(state: UiState, vm: AppViewModel) {
+fun PlacesScreen(state: UiState, vm: AppViewModel, onBack: () -> Unit) {
     val c = LocalWeer.current
     val focus = LocalFocusManager.current
     var q by rememberSaveable { mutableStateOf("") }
     val doSearch = { focus.clearFocus(); vm.search(q) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
-        ScreenTitle("Plekken", kicker = "Zonder locatie · op dit toestel")
+        ScreenTitle("Plekken", kicker = "Bewaard op dit toestel") { TextAction("← Terug", onClick = onBack) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = q,

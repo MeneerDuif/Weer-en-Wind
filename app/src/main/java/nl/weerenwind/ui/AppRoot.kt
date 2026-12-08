@@ -1,5 +1,6 @@
 package nl.weerenwind.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -54,9 +55,12 @@ val TABS = listOf(
     "Uren" to "02",
     "Week" to "03",
     "Regen" to "04",
-    "Plekken" to "05",
+    "Kaart" to "05",
     "Opties" to "06",
 )
+
+/** Plekken beheren: geen eigen tab meer (rustiger tabbalk), bereikbaar via Vandaag en Opties. */
+const val TAB_PLACES = 6
 
 /** De "stemming" van het weer bij plek A bepaalt de gloed achter het scherm. */
 fun moodColor(f: Forecast?, c: WeerColors): Color {
@@ -109,6 +113,8 @@ fun Atmosphere(mood: Color) {
 fun AppRoot(vm: AppViewModel, state: UiState) {
     val c = LocalWeer.current
     var tab by rememberSaveable { mutableIntStateOf(state.settings.startTab.coerceIn(0, TABS.size - 1)) }
+    var back by rememberSaveable { mutableIntStateOf(0) }
+    BackHandler(enabled = tab == TAB_PLACES) { tab = back }
     val mood = moodColor(state.placeA?.let { state.bundle?.forecasts?.get(it.id) }, c)
     LaunchedEffect(state.pendingTab) {
         state.pendingTab?.let { tab = it; vm.consumeTab() }
@@ -119,7 +125,7 @@ fun AppRoot(vm: AppViewModel, state: UiState) {
         Scaffold(
             containerColor = Color.Transparent,
             contentColor = c.text,
-            bottomBar = { TabBar(tab) { tab = it } },
+            bottomBar = { TabBar(if (tab == TAB_PLACES) back else tab) { tab = it } },
         ) { pad ->
             AnimatedContent(
                 targetState = tab,
@@ -132,12 +138,13 @@ fun AppRoot(vm: AppViewModel, state: UiState) {
             ) { t ->
                 Box(Modifier.fillMaxSize()) {
                     when (t) {
-                        0 -> TodayScreen(state, vm) { tab = 4 }
+                        0 -> TodayScreen(state, vm) { back = 0; tab = TAB_PLACES }
                         1 -> HourlyScreen(state, vm)
                         2 -> WeekScreen(state)
                         3 -> RainScreen(state)
-                        4 -> PlacesScreen(state, vm)
-                        else -> SettingsScreen(state, vm)
+                        4 -> MapScreen(state, vm)
+                        TAB_PLACES -> PlacesScreen(state, vm) { tab = back }
+                        else -> SettingsScreen(state, vm) { back = 5; tab = TAB_PLACES }
                     }
                 }
             }
@@ -169,10 +176,11 @@ private fun TabBar(selected: Int, onSelect: (Int) -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(Modifier.width(bar).height(2.dp).background(c.text))
-                    Text(num, fontFamily = Type.mono, fontSize = 9.sp, color = if (active) c.muted else c.faint,
+                    if (c.terminal) Text(num, fontFamily = Type.mono, fontSize = 9.sp, color = if (active) c.muted else c.faint,
                         modifier = Modifier.padding(top = 9.dp).clearAndSetSemantics {})
-                    Text(label.uppercase(), fontFamily = Type.mono, fontSize = 9.sp, letterSpacing = 0.8.sp,
-                        color = col, fontWeight = if (active) FontWeight.Medium else FontWeight.Normal, maxLines = 1)
+                    else Gap(16)
+                    Text(caps(label), fontFamily = Type.body(c), fontSize = if (c.terminal) 9.sp else 12.sp, letterSpacing = track(0.8.sp),
+                        color = col, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
                 }
             }
         }

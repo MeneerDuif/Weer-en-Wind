@@ -14,6 +14,27 @@ object Net {
     private const val LOG = "netlog.tsv"
     private const val WEEK = 7L * 24 * 3600 * 1000
 
+    /** Binaire download (kaarttegels). Ook gelogd; het logboek groepeert herhaalde regels. */
+    fun bytes(ctx: Context, url: String, purpose: String): ByteArray {
+        val u = URL(url)
+        var code = -1
+        var size = 0
+        try {
+            val c = u.openConnection() as HttpURLConnection
+            c.connectTimeout = 15000
+            c.readTimeout = 20000
+            c.setRequestProperty("User-Agent", "artyweather/1.0 (Android; persoonlijk gebruik)")
+            code = c.responseCode
+            if (code !in 200..299) throw IOException("HTTP $code van ${u.host}")
+            val b = c.inputStream.use { it.readBytes() }
+            size = b.size
+            c.disconnect()
+            return b
+        } finally {
+            log(ctx, u.host, purpose, code, size)
+        }
+    }
+
     fun get(ctx: Context, url: String, purpose: String): String {
         val u = URL(url)
         var code = -1

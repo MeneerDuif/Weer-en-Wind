@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Alleen nodig als je regen- of waarschuwingsmeldingen aanzet; wordt dan pas gevraagd. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Alleen gevraagd als je op de kaart op "Mijn locatie" tikt; nooit op de achtergrond. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application
         android:allowBackup="false"

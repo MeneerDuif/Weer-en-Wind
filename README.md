@@ -17,7 +17,7 @@ Geen account, geen advertenties, geen analytics, geen Google-diensten en geen lo
 | --- | --- |
 | Gebruik | Eén persoon, fiets, kijkt vóór vertrek; 24–48 uur vooruit |
 | Plekken | Twee naast elkaar (A en B), maximaal 10 opgeslagen; zoeken op naam, wijk, buurt of postcode |
-| Locatie | Nooit; geen GPS, geen wifi-herkenning (die vereist op Android locatie-toestemming) |
+| Locatie | Alleen op verzoek: op de kaart op ◎ tikken vraagt (grove) locatie-toestemming, via Android zelf (geen Google Play-diensten); nooit op de achtergrond. Optioneel bewaren als plek |
 | Landen | Nederland (PDOK) + buitenland (Open-Meteo-geocoder) |
 | Thema | **AMOLED-zwart standaard**: #000000, tekst #E8E8E8, randen #1C1C1C, kleur alleen voor betekenis |
 | Extra thema's | Systeem, Grafiet, Nachtblauw, Nachtrood, Hoog contrast, Licht, Retro weerkaart, **Nostromo** (geanimeerde groene-fosfor CRT: scanlines, rollende band, flikkering, gloeiende tekst, knipperende cursor, opstartreeks) |
@@ -50,9 +50,17 @@ Geen account, geen advertenties, geen analytics, geen Google-diensten en geen lo
 | Waarschuwing | `#FF6B6B` |
 | Zon | `#FFD166` |
 
+## Kaart
+
+Eigen lichte kaartweergave (geen Google Maps, geen extra bibliotheek): knijpen om te zoomen (4–11), slepen, dubbeltikken. Ondergrond: CARTO-tegels op OpenStreetMap (donker, licht of "voyager" bij Retro; groen getint in Nostromo). Radar: RainViewer, afgelopen 2 uur per 20 min, afspelen of per beeld kiezen. Gratis RainViewer-tegels gaan tot zoom 7; daarboven worden ze opgeschaald. Tegels worden gecachet (kaart 30 dagen, radar 3 uur), max. 4 downloads tegelijk.
+
+## Leesbaarheid
+
+Body-tekst in [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) (gemaakt voor snelle herkenning); de serif alleen nog voor grote temperaturen en titels. Geen cursief, geen kapitalen met ruime spatiëring (behalve in Nostromo). Vandaag toont per plek: icoon + temperatuur, één zin, één regel details, adviezen als korte labels.
+
 ## Vormgeving: "nachtelijk meetinstrument"
 
-- **Typografie:** [Instrument Serif](https://github.com/Instrument/instrument-serif) voor grote temperaturen en de cursieve "stem" van de app ("Droog tot 15:00, daarna buien."), [IBM Plex Mono](https://github.com/IBM/plex) voor data, labels en tabellen. Beide meegeleverd (OFL, zie `fonts-licenses/`), dus geen Google Fonts-dienst.
+- **Typografie (eerdere versie, nu vereenvoudigd):** [Instrument Serif](https://github.com/Instrument/instrument-serif) voor grote temperaturen en de cursieve "stem" van de app ("Droog tot 15:00, daarna buien."), [IBM Plex Mono](https://github.com/IBM/plex) voor data, labels en tabellen. Beide meegeleverd (OFL, zie `fonts-licenses/`), dus geen Google Fonts-dienst.
 - **Achtergrond:** puur zwart met een zwakke gloed linksboven in de kleur van het huidige weer bij plek A (blauw bij regen, amber bij warmte, koel blauw bij kou of 's nachts) en een fijn stippenraster als millimeterpapier.
 - **Vorm:** geen kaartjes maar haarlijnen met een korte witte "tick", zoals een schaalverdeling; tabbalk met genummerde tabs (01–06) en een witte streep voor de actieve tab.
 - **Iconen:** eigen lijn-iconen; wit voor de vorm, één accentkleur voor wat telt (zon, druppels, sneeuw, bliksem).

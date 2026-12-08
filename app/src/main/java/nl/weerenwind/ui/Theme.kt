@@ -129,6 +129,11 @@ object Type {
         Font(R.font.instrument_serif, FontWeight.Normal, FontStyle.Normal),
         Font(R.font.instrument_serif_italic, FontWeight.Normal, FontStyle.Italic),
     )
+    /** Atkinson Hyperlegible: ontworpen voor snelle, foutloze herkenning van letters en cijfers. */
+    val sans = FontFamily(
+        Font(R.font.atkinson, FontWeight.Normal),
+        Font(R.font.atkinson_bold, FontWeight.Bold),
+    )
     val mono = FontFamily(
         Font(R.font.plex_mono_light, FontWeight.Light),
         Font(R.font.plex_mono, FontWeight.Normal),
@@ -138,11 +143,14 @@ object Type {
     /** Kopfont: serif, of mono in het terminalthema. */
     fun display(c: WeerColors) = if (c.terminal) mono else serif
 
+    /** Leestekst en labels: rustige sans, of mono in het terminalthema. */
+    fun body(c: WeerColors) = if (c.terminal) mono else sans
+
     fun typography(c: WeerColors): Typography {
         val base = Typography()
         // Fosforgloed: een zachte schaduw in de tekstkleur, alleen in het terminalthema
         val glow = if (c.terminal) Shadow(c.text.copy(alpha = 0.55f), Offset.Zero, 9f) else null
-        fun m(t: TextStyle) = t.copy(fontFamily = mono, shadow = glow)
+        fun m(t: TextStyle) = t.copy(fontFamily = body(c), shadow = glow)
         fun s(t: TextStyle) = if (c.terminal) m(t) else t.copy(fontFamily = serif, fontWeight = FontWeight.Normal)
         return Typography(
             displayLarge = s(base.displayLarge), displayMedium = s(base.displayMedium), displaySmall = s(base.displaySmall),

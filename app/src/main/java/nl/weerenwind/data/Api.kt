@@ -68,13 +68,33 @@ object Api {
     }
 
     /** Provincie bij coördinaten (voor plekken die zijn opgeslagen vóór de waarschuwingen). */
-    fun province(ctx: Context, lat: Double, lon: Double): String {
+    fun province(ctx: Context, lat: Double, lon: Double): String = reverse(ctx, lat, lon, "gemeente").second
+
+    /** Plaatsnaam en provincie bij coördinaten (PDOK, alleen Nederland). */
+    fun reverse(ctx: Context, lat: Double, lon: Double, type: String = "woonplaats"): Pair<String, String> {
         val url = "https://api.pdok.nl/bzk/locatieserver/search/v3_1/reverse?lat=" +
             String.format(Locale.US, "%.4f", lat) + "&lon=" + String.format(Locale.US, "%.4f", lon) +
-            "&type=gemeente&rows=1&fl=*"
-        val docs = JSONObject(Net.get(ctx, url, "provincie opzoeken (NL)"))
-            .optJSONObject("response")?.optJSONArray("docs") ?: return ""
-        return if (docs.length() == 0) "" else docs.getJSONObject(0).optString("provincienaam")
+            "&type=$type&rows=1&fl=*"
+        val docs = JSONObject(Net.get(ctx, url, "plaats bij coördinaten (NL)"))
+            .optJSONObject("response")?.optJSONArray("docs") ?: return "" to ""
+        if (docs.length() == 0) return "" to ""
+        val d = docs.getJSONObject(0)
+        val name = d.optString("woonplaatsnaam").ifBlank { d.optString("gemeentenaam") }.ifBlank { d.optString("weergavenaam").substringBefore(",") }
+        return name to d.optString("provincienaam")
+    }
+
+    /**
+     * RainViewer: radarbeelden van de afgelopen 2 uur (elke 10 min), alleen voor persoonlijk gebruik,
+     * max. zoom 7, kleurschema "Universal Blue" (2). Geeft host + frames (tijd, pad).
+     */
+    fun radarFrames(ctx: Context): Pair<String, List<Pair<Long, String>>> {
+        val o = JSONObject(Net.get(ctx, "https://api.rainviewer.com/public/weather-maps.json", "radarkaart (RainViewer)"))
+        val host = o.optString("host", "https://tilecache.rainviewer.com")
+        val past = o.optJSONObject("radar")?.optJSONArray("past") ?: return host to emptyList()
+        return host to (0 until past.length()).map { i ->
+            val f = past.getJSONObject(i)
+            f.optLong("time") to f.optString("path")
+        }.filter { it.second.isNotBlank() }
     }
 
     /** Buienradar-radar voor de komende 2 uur. Coördinaten afgerond op 2 decimalen (~1 km). */
