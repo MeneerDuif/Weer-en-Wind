@@ -346,11 +346,12 @@ private fun RideList(state: UiState, goSettings: () -> Unit) {
                 HGap(10)
                 Column(Modifier.weight(1f)) {
                     Text(
-                        (if (p.dry) "Droog" else Rain.label(p.rainMm).replaceFirstChar { it.uppercase() }) +
-                            " · ${Units.temp(p.temp)}" + (to?.let { " · naar ${it.name}" } ?: ""),
-                        fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (p.dry) c.text else c.rain, maxLines = 1,
+                        (if (p.dry) "Droog" else Rain.label(p.rainMm).replaceFirstChar { it.uppercase() }) + " · ${Units.temp(p.temp)}",
+                        fontSize = 17.sp, fontWeight = FontWeight.Bold, color = if (p.dry) c.text else c.rain, maxLines = 1,
                     )
-                    Text(listOfNotNull(p.wind?.label, p.wear).joinToString(" · "), fontSize = 14.sp, color = c.muted)
+                    Text(listOfNotNull(to?.let { "→ ${it.name}" }, p.wind?.label).joinToString(" · "),
+                        fontSize = 14.sp, color = c.muted, maxLines = 1)
+                    Text(p.wear, fontSize = 14.sp, color = c.text, maxLines = 1)
                 }
             }
         }

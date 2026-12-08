@@ -167,7 +167,7 @@ object WidgetRenderer {
         }
         val sentence = RadarLogic.summary(pts, now) ?: "Droog de komende 2 uur"
         val sp = paint(f.monoMed, 15 * u, (if (pts.any { it.mmh >= RadarLogic.WET }) c.rain else c.text).toArgb())
-        sp.typeface = ResourcesCompat.getFont(ctx, if (c.terminal) R.font.plex_mono_medium else R.font.atkinson_bold) ?: sp.typeface
+        sp.typeface = f.monoMed
         text(cv, ellipsize(sentence, sp, w - 2 * pad), pad, pad + 28 * u, sp)
         // staafjes
         val top = pad + 38 * u
@@ -200,8 +200,9 @@ object WidgetRenderer {
         private val plex: Typeface = ResourcesCompat.getFont(ctx, R.font.plex_mono) ?: Typeface.MONOSPACE
         private val plexMed: Typeface = ResourcesCompat.getFont(ctx, R.font.plex_mono_medium) ?: plex
         private val plexLight: Typeface = ResourcesCompat.getFont(ctx, R.font.plex_mono_light) ?: plex
-        private val sans: Typeface = ResourcesCompat.getFont(ctx, R.font.atkinson) ?: Typeface.SANS_SERIF
-        private val sansBold: Typeface = ResourcesCompat.getFont(ctx, R.font.atkinson_bold) ?: sans
+        private val sans: Typeface = ResourcesCompat.getFont(ctx, R.font.figtree) ?: Typeface.SANS_SERIF
+        private val sansBold: Typeface =
+            if (android.os.Build.VERSION.SDK_INT >= 28) Typeface.create(sans, 680, false) else Typeface.create(sans, Typeface.BOLD)
         val mono: Typeface = if (terminal) plex else sans
         val monoMed: Typeface = if (terminal) plexMed else sansBold
         val serif: Typeface = if (terminal) plexLight else ResourcesCompat.getFont(ctx, R.font.instrument_serif) ?: Typeface.SERIF

@@ -35,7 +35,7 @@ object Net {
         }
     }
 
-    fun get(ctx: Context, url: String, purpose: String): String {
+    fun get(ctx: Context, url: String, purpose: String, accept: String = "application/json"): String {
         val u = URL(url)
         var code = -1
         var bytes = 0
@@ -45,7 +45,7 @@ object Net {
             c.readTimeout = 20000
             c.useCaches = false
             c.setRequestProperty("User-Agent", "artyweather/1.0 (Android)")
-            c.setRequestProperty("Accept", "application/json, application/atom+xml, text/plain")
+            c.setRequestProperty("Accept", accept)
             code = c.responseCode
             val stream = if (code in 200..299) c.inputStream else c.errorStream
             val body = stream?.bufferedReader()?.use { it.readText() } ?: ""

@@ -75,20 +75,18 @@ object Rides {
      * voegen iets toe. Bewust kort: één regel.
      */
     fun wear(feels: Double, wet: Boolean, bft: Int, s: Settings): String {
-        val base = when {
-            feels <= 0 -> "Winterjas, handschoenen en muts"
-            feels <= 5 -> "Warme jas en handschoenen"
-            feels <= 10 -> "Jas"
-            feels <= 15 -> "Trui of dun jack"
-            feels <= 20 -> "Lange mouwen"
-            else -> "T-shirt"
+        val items = mutableListOf<String>()
+        if (wet) items += "regenjas"
+        items += when {
+            feels <= 0 -> listOf("winterjas", "handschoenen", "muts")
+            feels <= 5 -> listOf("warme jas", "handschoenen")
+            feels <= 10 -> listOf("jas")
+            feels <= 15 -> listOf("trui")
+            feels <= 20 -> if (wet) emptyList() else listOf("lange mouwen")
+            else -> if (wet) emptyList() else listOf("T-shirt")
         }
-        val parts = mutableListOf<String>()
-        if (wet) parts += if (feels > 15) "Regenjas" else "Regenjas over je ${base.lowercase().substringBefore(" en ").substringBefore(",")}"
-        else parts += base
-        if (wet && feels <= 5) parts += "handschoenen"
-        if (!wet && bft >= s.windBft && feels <= 15) parts += "iets winddichts"
-        return parts.joinToString(" + ")
+        if (!wet && bft >= s.windBft && feels <= 15) items += "windjack"
+        return items.joinToString(", ").replaceFirstChar { it.uppercase() }
     }
 
     /** Komende vertrektijden binnen 24 uur, met datum. */

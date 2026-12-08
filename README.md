@@ -56,7 +56,7 @@ Eigen lichte kaartweergave (geen Google Maps, geen extra bibliotheek): knijpen o
 
 ## Leesbaarheid
 
-Body-tekst in [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) (gemaakt voor snelle herkenning); de serif alleen nog voor grote temperaturen en titels. Geen cursief, geen kapitalen met ruime spatiëring (behalve in Nostromo). Vandaag toont per plek: icoon + temperatuur, één zin, één regel details, adviezen als korte labels.
+Body-tekst in [Figtree](https://github.com/erikdkennedy/figtree) (rustig, compact, gewone nul en tabelcijfers); de serif alleen nog voor grote temperaturen en titels. Geen cursief, geen kapitalen met ruime spatiëring (behalve in Nostromo). Vandaag toont per plek: icoon + temperatuur, één zin, één regel details, adviezen als korte labels.
 
 ## Vormgeving: "nachtelijk meetinstrument"
 

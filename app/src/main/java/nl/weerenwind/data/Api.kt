@@ -101,12 +101,13 @@ object Api {
     fun radar(ctx: Context, p: Place, now: java.time.LocalDateTime): List<RadarPoint> {
         val url = "https://gpsgadget.buienradar.nl/data/raintext?lat=" +
             String.format(Locale.US, "%.2f", p.lat) + "&lon=" + String.format(Locale.US, "%.2f", p.lon)
-        return Feeds.radar(Net.get(ctx, url, "regenradar (Buienradar)"), now)
+        return Feeds.radar(Net.get(ctx, url, "regenradar (Buienradar)", accept = "*/*"), now)
     }
 
     /** KNMI-waarschuwingen voor heel Nederland via MeteoAlarm. Er gaat geen locatie mee. */
     fun warnings(ctx: Context): List<Warning> = Feeds.warnings(
-        Net.get(ctx, "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-netherlands", "weerwaarschuwingen (KNMI via MeteoAlarm)")
+        // MeteoAlarm weigert (406) een te specifieke Accept-header; daarom */*
+        Net.get(ctx, "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-netherlands", "weerwaarschuwingen (KNMI via MeteoAlarm)", accept = "*/*")
     )
 
     /** Zoeken in het buitenland via de Open-Meteo-geocoder. */

@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+
 package nl.weerenwind.ui
 
 import androidx.compose.material3.MaterialTheme
@@ -8,6 +10,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import nl.weerenwind.R
@@ -129,10 +132,11 @@ object Type {
         Font(R.font.instrument_serif, FontWeight.Normal, FontStyle.Normal),
         Font(R.font.instrument_serif_italic, FontWeight.Normal, FontStyle.Italic),
     )
-    /** Atkinson Hyperlegible: ontworpen voor snelle, foutloze herkenning van letters en cijfers. */
+    /** Figtree: rustige, compacte sans met gewone nul en tabelcijfers (variabel lettertype). */
     val sans = FontFamily(
-        Font(R.font.atkinson, FontWeight.Normal),
-        Font(R.font.atkinson_bold, FontWeight.Bold),
+        Font(R.font.figtree, FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(420))),
+        Font(R.font.figtree, FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(560))),
+        Font(R.font.figtree, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(680))),
     )
     val mono = FontFamily(
         Font(R.font.plex_mono_light, FontWeight.Light),

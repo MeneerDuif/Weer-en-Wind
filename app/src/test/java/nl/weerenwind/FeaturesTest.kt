@@ -111,9 +111,9 @@ class RidesTest {
     @Test fun wear() {
         val s = nl.weerenwind.data.Settings()
         assertEquals("Jas", nl.weerenwind.logic.Rides.wear(8.0, false, 2, s))
-        assertEquals("Regenjas over je jas", nl.weerenwind.logic.Rides.wear(8.0, true, 2, s))
+        assertEquals("Regenjas, jas", nl.weerenwind.logic.Rides.wear(8.0, true, 2, s))
         assertEquals("T-shirt", nl.weerenwind.logic.Rides.wear(24.0, false, 2, s))
-        assertEquals("Regenjas over je warme jas + handschoenen", nl.weerenwind.logic.Rides.wear(3.0, true, 2, s))
+        assertEquals("Regenjas, warme jas, handschoenen", nl.weerenwind.logic.Rides.wear(3.0, true, 2, s))
     }
 
     @Test fun upcomingSkipsWeekend() {
