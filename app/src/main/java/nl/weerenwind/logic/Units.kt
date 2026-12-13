@@ -45,7 +45,6 @@ object Units {
 }
 
 object Codes {
-    private const val TEXT = "︎" // forceer zwart-wit glyph in plaats van emoji
 
     fun text(code: Int): String = when (code) {
         0 -> "Helder"
@@ -67,17 +66,6 @@ object Codes {
         95 -> "Onweer"
         96, 99 -> "Onweer met hagel"
         else -> "–"
-    }
-
-    fun glyph(code: Int, day: Boolean): String = when (code) {
-        0, 1 -> if (day) "☀$TEXT" else "☾"
-        2 -> "◐"
-        3 -> "☁$TEXT"
-        45, 48 -> "≡"
-        71, 73, 75, 77, 85, 86 -> "❄$TEXT"
-        95, 96, 99 -> "ϟ"
-        in 51..67, in 80..82 -> "☂$TEXT"
-        else -> "·"
     }
 
     fun isSnow(code: Int) = code in 71..77 || code == 85 || code == 86

@@ -375,9 +375,9 @@ fun MapScreen(state: UiState, vm: AppViewModel) {
 
             // Bediening rechts: zoom en locatie
             Column(Modifier.align(Alignment.TopEnd).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MapButton("+", "Inzoomen") { zoom = (zoom + 1).coerceAtMost(MAX_ZOOM) }
-                MapButton("−", "Uitzoomen") { zoom = (zoom - 1).coerceAtLeast(MIN_ZOOM) }
-                MapButton("◎", "Naar mijn locatie") { locate() }
+                MapButton(Ui.PLUS, "Inzoomen") { zoom = (zoom + 1).coerceAtMost(MAX_ZOOM) }
+                MapButton(Ui.MINUS, "Uitzoomen") { zoom = (zoom - 1).coerceAtLeast(MIN_ZOOM) }
+                MapButton(Ui.LOCATE, "Naar mijn locatie") { locate() }
             }
 
             // Onderbalk: tijd, afspelen, status
@@ -392,7 +392,7 @@ fun MapScreen(state: UiState, vm: AppViewModel) {
                 }
                 if (frames.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        MapButton(if (playing) "❚❚" else "▶", if (playing) "Pauzeren" else "Afspelen") { playing = !playing }
+                        MapButton(if (playing) Ui.PAUSE else Ui.PLAY, if (playing) "Pauzeren" else "Afspelen") { playing = !playing }
                         Spacer(12)
                         val t = frames[frame].first * 1000
                         val ago = ((System.currentTimeMillis() - t) / 60000).toInt()
@@ -416,14 +416,14 @@ fun MapScreen(state: UiState, vm: AppViewModel) {
 private fun Spacer(w: Int) = androidx.compose.foundation.layout.Spacer(Modifier.size(w.dp))
 
 @Composable
-private fun MapButton(label: String, description: String, onClick: () -> Unit) {
+private fun MapButton(icon: Ui, description: String, onClick: () -> Unit) {
     val c = LocalWeer.current
     Box(
         Modifier.size(44.dp).clip(CircleShape).background(c.bg.copy(alpha = 0.88f)).border(1.dp, c.border, CircleShape)
             .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontSize = 18.sp, color = c.text, fontWeight = FontWeight.Bold)
+        UiIcon(icon, 20.dp)
     }
 }
 
@@ -490,7 +490,7 @@ private fun ProbeCard(pr: nl.weerenwind.Probe, state: UiState, vm: AppViewModel)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(pr.name.ifBlank { "%.2f, %.2f".format(java.util.Locale.US, pr.lat, pr.lon) }, fontSize = 15.sp,
                 fontWeight = FontWeight.Bold, color = c.text, modifier = Modifier.weight(1f), maxLines = 1)
-            TextAction("✕") { vm.clearProbe() }
+            IconButton(Ui.CLOSE, "Sluiten") { vm.clearProbe() }
         }
         val f = pr.forecast
         when {

@@ -48,7 +48,7 @@ fun PlacesScreen(state: UiState, vm: AppViewModel, onBack: () -> Unit) {
     val doSearch = { focus.clearFocus(); vm.search(q) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
-        ScreenTitle("Plekken", kicker = "Bewaard op dit toestel") { TextAction("← Terug", onClick = onBack) }
+        ScreenTitle("Plekken", kicker = "Bewaard op dit toestel") { TextAction("Terug", onClick = onBack) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = q,
@@ -121,7 +121,7 @@ private fun PlaceRow(p: Place, isA: Boolean, isB: Boolean, onA: () -> Unit, onB:
         SlotButton("A", isA, onA)
         Spacer(Modifier.width(6.dp))
         SlotButton("B", isB, onB)
-        TextButton(onClick = onRemove) { Text("✕", color = c.faint) }
+        IconButton(Ui.CLOSE, "${p.name} verwijderen", onClick = onRemove)
     }
 }
 

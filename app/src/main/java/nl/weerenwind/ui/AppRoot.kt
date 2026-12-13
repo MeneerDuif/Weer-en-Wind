@@ -144,6 +144,7 @@ fun AppRoot(vm: AppViewModel, state: UiState) {
                         3 -> RainScreen(state)
                         4 -> MapScreen(state, vm)
                         TAB_PLACES -> PlacesScreen(state, vm) { tab = back }
+                        7 -> IconSheet()
                         else -> SettingsScreen(state, vm) { back = 5; tab = TAB_PLACES }
                     }
                 }

@@ -67,7 +67,7 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, openPlaces: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(state.places.joinToString { it.name }.ifBlank { "Nog geen plekken" }, fontSize = 15.sp, color = c.text,
                     modifier = Modifier.weight(1f), maxLines = 1)
-                Text("Beheren →", fontSize = 14.sp, color = c.muted, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                Text("Beheren", fontSize = 14.sp, color = c.muted, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             }
         }
 
@@ -134,7 +134,7 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, openPlaces: () -> Unit) {
                     "Zoeken: PDOK Locatieserver (Kadaster/BZK) en Open-Meteo Geocoding. " +
                     "Kaart: © OpenStreetMap-bijdragers (tile.openstreetmap.org); radarkaart: RainViewer (persoonlijk gebruik). " +
                     "De kaarttegels die je bekijkt verraden ongeveer welk gebied je bekijkt. " +
-                    "Je GPS-positie wordt alleen bepaald als je op de kaart op ◎ tikt en verlaat het toestel niet, " +
+                    "Je GPS-positie wordt alleen bepaald als je op de kaart op de locatieknop tikt en verlaat het toestel niet, " +
                     "behalve als je 'Bewaar als plek' kiest (dan voor de plaatsnaam naar PDOK en voor de verwachting naar Open-Meteo). " +
                     "De gratis Open-Meteo-API is alleen voor niet-commercieel gebruik.",
                 fontSize = 13.sp, color = c.muted,
@@ -279,7 +279,7 @@ private fun AlertSection(state: UiState, vm: AppViewModel) {
                     save(deps.toMutableList().also { it[i] = d.copy(forward = !d.forward) })
                 }
                 Box(Modifier.weight(1f))
-                TextAction("✕") { save(deps.filterIndexed { j, _ -> j != i }) }
+                IconButton(Ui.CLOSE, "Vertrektijd verwijderen") { save(deps.filterIndexed { j, _ -> j != i }) }
             }
         }
         if (deps.size < 4) TextAction("+ Vertrektijd") {

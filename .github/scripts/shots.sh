@@ -24,6 +24,8 @@ sleep 25
 for tab in 0 1 2 3 5; do WAIT=4 shot "amoled_tab$tab" --es theme amoled --ei tab $tab; done
 WAIT=12 shot amoled_tab4_kaart --es theme amoled --ei tab 4
 WAIT=4 shot amoled_plekken --ei tab 6
+WAIT=3 shot amoled_iconen --ei tab 7
+WAIT=3 shot licht_iconen --es theme licht --ei tab 7
 
 # Overige thema's: Vandaag en Kaart
 for th in licht nostromo retro grafiet nachtblauw nachtrood contrast; do
