@@ -1,0 +1,157 @@
+I/SdkSandboxManager(  516): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='nl.weerenwind, mAppProcessToken='null'}
+D/AppWidgetServiceImpl(  516): Provider info from ComponentInfo{nl.weerenwind/nl.weerenwind.widget.WeatherWidget} won't be persisted.
+D/AppWidgetServiceImpl(  516): Provider info from ComponentInfo{nl.weerenwind/nl.weerenwind.widget.RadarWidget} won't be persisted.
+D/AppWidgetServiceImpl(  516): Provider info from ComponentInfo{nl.weerenwind/nl.weerenwind.widget.WeatherWidgetLarge} won't be persisted.
+V/SplashScreenExceptionList(  516): SplashScreen checking exception for package nl.weerenwind (target sdk:35) -> false
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+D/CoreBackPreview(  516): Window{dc589ce u0 Splash Screen nl.weerenwind}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4416283, mPriority=0, mIsAnimationCallback=false}
+I/ActivityManager(  516): Start proc 2670:nl.weerenwind/u0a192 for next-top-activity {nl.weerenwind/nl.weerenwind.MainActivity}
+I/nl.weerenwind( 2670): Late-enabling -Xcheck:jni
+I/nl.weerenwind( 2670): Using CollectorTypeCC GC.
+W/nl.weerenwind( 2670): Unexpected CPU variant for x86: x86_64.
+W/nl.weerenwind( 2670): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+V/WindowManager(  516):     info={id=6 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{eea3a9 Task{5c48841 #8 type=standard A=10192:nl.weerenwind}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0x6b6abf1 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+I/SafetyLabelChangedBroadcastReceiver(  838): received broadcast packageName: nl.weerenwind, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+D/CarrierSvcBindHelper( 1038): onPackageAdded: nl.weerenwind
+D/ImsResolver( 1038): maybeAddedImsService, packageName: nl.weerenwind
+W/ziparchive( 2670): Unable to open '/data/app/~~TVvGsKsMl5ySFEDT9HxKaA==/nl.weerenwind-NoThFg_Pw49qxaUrxjDvHQ==/base.dm': No such file or directory
+W/ziparchive( 2670): Unable to open '/data/app/~~TVvGsKsMl5ySFEDT9HxKaA==/nl.weerenwind-NoThFg_Pw49qxaUrxjDvHQ==/base.dm': No such file or directory
+D/CarrierSvcBindHelper( 1038): onPackageModified: nl.weerenwind
+D/ImsResolver( 1038): maybeAddedImsService, packageName: nl.weerenwind
+D/nativeloader( 2670): Configuring clns-6 for other apk /data/app/~~TVvGsKsMl5ySFEDT9HxKaA==/nl.weerenwind-NoThFg_Pw49qxaUrxjDvHQ==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~TVvGsKsMl5ySFEDT9HxKaA==/nl.weerenwind-NoThFg_Pw49qxaUrxjDvHQ==/lib/x86_64:/data/app/~~TVvGsKsMl5ySFEDT9HxKaA==/nl.weerenwind-NoThFg_Pw49qxaUrxjDvHQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/nl.weerenwind
+V/GraphicsEnvironment( 2670): ANGLE GameManagerService for nl.weerenwind: false
+V/GraphicsEnvironment( 2670): nl.weerenwind is not listed in per-application setting
+D/ConnectivityService(  516): requestNetwork for uid/pid:10192/2670 activeRequest: null callbackRequest: 70 [NetworkRequest [ REQUEST id=71, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: nl.weerenwind UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+D/WifiNetworkFactory(  516): got request NetworkRequest [ REQUEST id=71, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: nl.weerenwind UnderlyingNetworks: Null] ]
+D/UntrustedWifiNetworkFactory(  516): got request NetworkRequest [ REQUEST id=71, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: nl.weerenwind UnderlyingNetworks: Null] ]
+D/OemPaidWifiNetworkFactory(  516): got request NetworkRequest [ REQUEST id=71, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: nl.weerenwind UnderlyingNetworks: Null] ]
+D/MultiInternetWifiNetworkFactory(  516): got request NetworkRequest [ REQUEST id=71, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: nl.weerenwind UnderlyingNetworks: Null] ]
+D/CoreBackPreview(  516): Window{add0999 u0 nl.weerenwind/nl.weerenwind.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ac4ef1c, mPriority=0, mIsAnimationCallback=false}
+W/nl.weerenwind( 2670): Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+W/nl.weerenwind( 2670): Common causes for lock verification issues are non-optimized dex code
+W/nl.weerenwind( 2670): and incorrect proguard optimizations.
+W/nl.weerenwind( 2670): Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+W/nl.weerenwind( 2670): Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+W/nl.weerenwind( 2670): Method void androidx.compose.runtime.snapshots.SnapshotStateList.update(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+W/nl.weerenwind( 2670): Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{a431685 com.google.android.youtube/10139} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{afbcc5c com.google.android.googlequicksearchbox/10132} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{70028e1 com.google.android.as/10124} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{842260 com.google.android.gm/10144} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{68ef5bf com.google.android.devicelockcontroller/10191} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{531c7d5 com.google.android.dialer/10128} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{4d32bea com.google.android.contacts/10155} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{6472edb com.google.android.partnersetup/10125} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{4f7dd78 com.google.android.apps.youtube.music/10156} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{5d40c51 com.google.android.cellbroadcastreceiver/10190} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{3b6ccaf com.google.android.inputmethod.latin/10141} BLOCKED
+W/ziparchive(  516): Unable to open '/data/app/~~TVvGsKsMl5ySFEDT9HxKaA==/nl.weerenwind-NoThFg_Pw49qxaUrxjDvHQ==/base.dm': No such file or directory
+I/ActivityTaskManager(  516): Displayed nl.weerenwind/.MainActivity for user 0: +5s527ms
+D/CoreBackPreview(  516): Window{dc589ce u0 Splash Screen nl.weerenwind EXITING}: Setting back callback null
+W/InputManager-JNI(  516): Input channel object 'dc589ce Splash Screen nl.weerenwind (client)' was disposed without first being removed with the input manager!
+I/ImeTracker(  516): nl.weerenwind:2cbef2a7: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+I/ImeTracker(  516): nl.weerenwind:2cbef2a7: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1494): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=nl.weerenwind fieldId=0 fieldName=null extras=null}, false)
+D/CarrierSvcBindHelper( 1038): onPackageModified: nl.weerenwind
+D/ImsResolver( 1038): maybeAddedImsService, packageName: nl.weerenwind
+I/AiAiEcho( 1619): AppFetcherImplV2 updateApps package:[nl.weerenwind], userId:[0], reason:[package is added.].
+D/ProfileInstaller( 2670): Installing profile for nl.weerenwind
+I/Launcher.IconCache( 1083): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/AiAiEcho( 1619): AppFetcherImpl onPackageChanged nl.weerenwind.
+I/AiAiEcho( 1619): AppIndexer Package:[nl.weerenwind] UserProfile:[0] Enabled:[true].
+I/AiAiEcho( 1619): AppFetcherImplV2 updateApps package:[nl.weerenwind], userId:[0], reason:[package is updated.].
+V/ActivityThread( 2670): getPackageInfo() caused update to cached ApplicationInfo for package nl.weerenwind
+I/AiAiEcho( 1619): AppFetcherImpl onPackageChanged nl.weerenwind.
+I/AiAiEcho( 1619): AppIndexer Package:[nl.weerenwind] UserProfile:[0] Enabled:[true].
+I/AiAiEcho( 1619): AppFetcherImplV2 updateApps package:[nl.weerenwind], userId:[0], reason:[package is updated.].
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{44110a com.google.android.gm/10144} BLOCKED
+W/nl.weerenwind( 2670): Suspending all threads took: 5.039ms
+I/nl.weerenwind( 2670): Background concurrent copying GC freed 78334(4206KB) AllocSpace objects, 18(484KB) LOS objects, 49% free, 5554KB/10MB, paused 2.922ms,5.169ms total 263.794ms
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{d0afe45 com.google.android.settings.intelligence/10117} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{585799a com.google.android.settings.intelligence/10117} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{faba16e com.google.android.googlequicksearchbox/10132} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{57700f com.android.camera2/10145} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{3f9789c com.google.android.gm/10144} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{8a012a5 com.google.android.devicelockcontroller/10191} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{274667a com.google.android.rkpdapp/10182} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{f24fe2b com.google.android.contacts/10155} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{2663fb5 com.google.android.projection.gearhead/10123} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{8738288 com.google.android.apps.youtube.music/10156} BLOCKED
+I/FontLog ( 1387): Package nl.weerenwind has no metadata [CONTEXT service_id=132 ]
+I/BlockstoreStorage( 1419): Clearing Blockstore Data for package nl.weerenwind [CONTEXT service_id=258 ]
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{cd67d8 com.google.android.googlequicksearchbox/10132} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{6293731 com.google.android.apps.messaging/10130} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{f439e16 com.google.android.as/10124} BLOCKED
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/nl.weerenwind( 2670): Background young concurrent copying GC freed 79987(2774KB) AllocSpace objects, 22(460KB) LOS objects, 27% free, 8022KB/10MB, paused 30us,13us total 140.696ms
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{c66ca0e com.google.android.settings.intelligence/10117} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{797166b com.google.android.youtube/10139} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{5eb55c8 com.google.android.apps.messaging/10130} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{b210ce5 com.google.android.apps.maps/10153} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{a06a661 com.google.android.contacts/10155} BLOCKED
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/nl.weerenwind( 2670): Background concurrent copying GC freed 99391(3334KB) AllocSpace objects, 5(160KB) LOS objects, 49% free, 7680KB/15MB, paused 4.866ms,307us total 132.175ms
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{d493038 com.google.android.as/10124} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{82ac811 com.google.android.gm/10144} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{1528d76 com.google.android.contacts/10155} BLOCKED
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+W/nl.weerenwind( 2670): Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateMap.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+W/nl.weerenwind( 2670): Method void androidx.compose.runtime.snapshots.SnapshotStateMap.update(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+W/nl.weerenwind( 2670): Method boolean androidx.compose.runtime.snapshots.SnapshotStateMap.removeIf$runtime_release(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{132d1e com.google.android.contacts/10155} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{3618057 com.google.android.contacts/10155} BLOCKED
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{2b70b3c com.google.android.contacts/10155} BLOCKED
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{3715298 com.google.android.contacts/10155} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{1126818 com.google.android.googlequicksearchbox/10132} BLOCKED
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{456cd50 com.google.android.contacts/10155} BLOCKED
+I/nl.weerenwind( 2670): Compiler allocated 5542KB to compile void nl.weerenwind.ui.MapScreenKt$MapScreen$4$2.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{c4d5b47 com.google.android.contacts/10155} BLOCKED
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/nl.weerenwind( 2670): Background young concurrent copying GC freed 121156(4211KB) AllocSpace objects, 10(336KB) LOS objects, 28% free, 10MB/15MB, paused 14.753ms,14us total 93.996ms
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{f54f053 com.google.android.contacts/10155} BLOCKED
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{59da700 com.google.android.contacts/10155} BLOCKED
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/AppsFilter(  516): interaction: PackageSetting{ab89ffc nl.weerenwind/10192} -> PackageSetting{13c1970 com.google.android.contacts/10155} BLOCKED
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
+I/ActivityTaskManager(  516): START u0 {flg=0x10000000 cmp=nl.weerenwind/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+D/WindowManagerShell(  825): onActivityRestartAttempt: ComponentInfo{nl.weerenwind/nl.weerenwind.MainActivity}
