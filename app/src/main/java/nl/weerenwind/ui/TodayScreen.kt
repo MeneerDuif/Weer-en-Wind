@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import nl.weerenwind.data.Repo
 import nl.weerenwind.data.Warning
 import nl.weerenwind.logic.Alerts
+import nl.weerenwind.logic.Drizzle
+import nl.weerenwind.logic.DrizzleSpell
 import nl.weerenwind.logic.Rain
 import nl.weerenwind.logic.Rides
 import androidx.compose.ui.unit.sp
@@ -127,6 +129,7 @@ private fun Hero(place: Place, f: Forecast?, s: Settings, stale: Boolean, modifi
     val spoken = "${place.name}: ${Units.temp(cur.temp).dropLast(1)} graden, ${Codes.text(cur.code).lowercase()}. $summary. " +
         "Voelt als ${Units.temp(cur.feels).dropLast(1)}. Wind ${Units.wind(cur.wind, s.windUnit)} uit ${Units.compassLong(cur.dir)}. " +
         (today?.let { "Vandaag ${Units.temp(it.tMin).dropLast(1)} tot ${Units.temp(it.tMax).dropLast(1)} graden. " } ?: "") +
+        (Drizzle.sentence(f)?.let { "$it. " } ?: "") +
         advice.joinToString(" ") { "${it.title}: ${it.detail}." }
     Column(modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics { contentDescription = spoken }) {
         Label(place.name, size = 16.sp, color = c.text)
@@ -152,6 +155,10 @@ private fun Hero(place: Place, f: Forecast?, s: Settings, stale: Boolean, modifi
                 Text("${Units.wind(cur.wind, s.windUnit)} ${Units.compass(cur.dir)}", fontSize = 16.sp, color = c.text)
             }
         }
+        Drizzle.spells(f, f.localNow()).firstOrNull()?.let { sp ->
+            Gap(14)
+            DrizzleRow(f, sp)
+        }
         if (advice.isNotEmpty()) {
             Gap(12)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -164,6 +171,29 @@ private fun Hero(place: Place, f: Forecast?, s: Settings, stale: Boolean, modifi
 @Composable
 private fun Fact(content: @Composable () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) { content() }
+}
+
+/**
+ * Motregen/miezer op Vandaag: wanneer, hoe zwaar en wat het voor je betekent. Alleen zichtbaar als
+ * er de komende 24 uur motregen verwacht wordt.
+ */
+@Composable
+private fun DrizzleRow(f: Forecast, sp: DrizzleSpell) {
+    val c = LocalWeer.current
+    val col = if (sp.freezing) c.warn else c.rain
+    Row(
+        Modifier.fillMaxWidth()
+            .drawBehind { drawRect(col, Offset.Zero, Size(2.dp.toPx(), size.height)) }
+            .padding(start = 12.dp, top = 2.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        WeatherIcon(if (sp.freezing) 56 else 51 + (sp.level - 1) * 2, true, 34.dp)
+        HGap(12)
+        Column {
+            Text(Drizzle.sentence(f) ?: sp.label, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = col)
+            Text(Drizzle.meaning(sp), fontSize = 15.sp, color = c.muted)
+        }
+    }
 }
 
 /** Komende 8 uur als strook: uur, icoon, temperatuur en een regenbalkje. */
@@ -190,7 +220,12 @@ private fun HourStrip(f: Forecast, s: Settings, modifier: Modifier) {
                     // regenbalkje: hoogte = mm, leeg streepje = droog
                     val frac = (h.precip / maxMm).toFloat().coerceIn(0f, 1f)
                     Box(Modifier.height(18.dp).width(14.dp), contentAlignment = Alignment.BottomCenter) {
-                        Box(Modifier.fillMaxWidth().height(if (h.precip >= 0.05) (4 + 14 * frac).dp else 2.dp)
+                        if (h.precip < 0.05 && Codes.isDrizzle(h.code)) {
+                            // motregen: drie stipjes — te fijn voor de regenmeter, maar je merkt het wel
+                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                repeat(3) { Box(Modifier.size(3.dp).clip(CircleShape).background(c.rain)) }
+                            }
+                        } else Box(Modifier.fillMaxWidth().height(if (h.precip >= 0.05) (4 + 14 * frac).dp else 2.dp)
                             .clip(RoundedCornerShape(2.dp)).background(if (h.precip >= 0.05) c.rain else c.border))
                     }
                 }

@@ -85,4 +85,20 @@ class LogicTest {
         assertEquals("Grotendeels droog", Week.line(day(0.3, 20, 3), Settings()))
         assertEquals("Buien, 4,2 mm (80%)", Week.line(day(4.2, 80, 81), Settings()))
     }
+
+    @Test fun drizzle() {
+        // code 51 (miezer) in uur 2–4, nauwelijks neerslag: summary moet het toch noemen
+        val hours = (0 until 14).map { i ->
+            val code = if (i in 1..3) 51 else 3
+            Hour(t0.withMinute(0).plusHours(i + 1L), 8.0, 6.0, if (code == 51) 0.05 else 0.0, 20, code, 10.0, 15.0, 225, 0.0, true)
+        }
+        val f = Forecast("x", 3600, Now(t0, 8.0, 6.0, 0.0, 3, 10.0, 15.0, 225, true), hours, emptyList())
+        val sp = nl.weerenwind.logic.Drizzle.spells(f, t0)
+        assertEquals(1, sp.size)
+        assertEquals("Miezer", sp[0].label)
+        assertEquals(LocalDateTime.of(2026, 11, 23, 13, 0), sp[0].start)
+        assertEquals(LocalDateTime.of(2026, 11, 23, 16, 0), sp[0].end)
+        assertEquals("Miezer van 13:00 tot 16:00", Logic.summary(f, Settings(), t0))
+        assertTrue(Logic.advice(f, Settings(), t0).any { it.title == "Dun jack mee" })
+    }
 }

@@ -24,6 +24,7 @@ Geen account, geen advertenties, geen analytics, geen Google-diensten en geen lo
 | Eenheden | °C, wind in Beaufort (of km/u, m/s), neerslag in mm |
 | Adviezen | Regenjas, warme jas, gladheid, harde wind, zonnebrand; drempels instelbaar |
 | Week | 7 dagen per plek: min/max met temperatuurbalk, neerslag, kans, wind; dag 3+ gedimd (onzekerder); tik voor details |
+| Motregen/miezer | Op Vandaag als het de komende 24 uur verwacht wordt: wanneer, hoe zwaar (miezer, motregen, dichte of ijzelende motregen) en wat het betekent op de fiets. Bron: weercode van het model (WMO 51–57; o.a. KNMI HARMONIE), omdat radar en regenmeter motregen vaak missen. Ook in de hoofdzin, het advies en als stipjes in de uurstrook |
 | Regen | Per kwartier (3 uur), buienbalk 24 uur, "Hoe nat word ik?", beste vertrekmoment, droge vensters |
 | Meldingen | Optioneel: regen op komst (radar, 10–90 min vooraf, niet 22–07 u) en KNMI code oranje/rood voor je provincie; controle elke 30 min via WorkManager |
 | Widgets | Regenradar 4×1 (komende 2 uur bij plek A); 2×1 (twee plekken, of nu → over 3 uur) en 4×2 (plus 12-uurscurve, regen en waarschuwing); zelfde fonts en sfeer als de app |

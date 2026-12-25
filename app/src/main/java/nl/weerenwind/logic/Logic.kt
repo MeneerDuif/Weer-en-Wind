@@ -31,6 +31,16 @@ object Logic {
 
     /** Korte zin zoals "Droog tot 15:00, daarna buien". */
     fun summary(f: Forecast, s: Settings, now: LocalDateTime = f.localNow()): String {
+        val base = rainSummary(f, s, now)
+        // Motregen valt vaak onder de regendrempel; zeg het toch als de rest "droog" zegt.
+        if (base.startsWith("Droog")) {
+            val sp = Drizzle.spells(f, now, 12).firstOrNull()
+            if (sp != null && !sp.start.isAfter(now.plusHours(3))) return Drizzle.sentence(f, now) ?: base
+        }
+        return base
+    }
+
+    private fun rainSummary(f: Forecast, s: Settings, now: LocalDateTime): String {
         RadarLogic.summary(f.radarFor(now), now)?.let { return it }
         val hrs = f.upcoming(now, 12)
         if (hrs.isEmpty()) return "Geen verwachting beschikbaar"
@@ -68,6 +78,13 @@ object Logic {
             out += Advice(AdviceKind.RAIN, "Regenjas mee", "Radar: ${RadarLogic.intensity(radarWet.mmh)} vanaf ${Units.hm(radarWet.time)}")
         } else if (firstWet != null) {
             out += Advice(AdviceKind.RAIN, "Regenjas mee", "Kans ${firstWet.prob}% vanaf ${Units.hm(maxOf(start(firstWet), now))}")
+        }
+
+        if (out.none { it.kind == AdviceKind.RAIN }) {
+            Drizzle.spells(f, now, ADVICE_HOURS).firstOrNull()?.let { sp ->
+                out += Advice(AdviceKind.RAIN, if (sp.level >= 2 || sp.freezing) "Regenjack mee" else "Dun jack mee",
+                    "${sp.label} vanaf ${Units.hm(sp.start)}")
+            }
         }
 
         val minFeels = minOf(f.current.feels, hrs.minOf { it.feels })
@@ -158,6 +175,60 @@ object Alerts {
     fun quiet(now: LocalDateTime): Boolean = now.hour >= 22 || now.hour < 7
 
     fun codeName(level: Int) = when (level) { 3 -> "Code rood"; 2 -> "Code oranje"; else -> "Code geel" }
+}
+
+/**
+ * Motregen en miezer: hele kleine druppels die nauwelijks in de regenmeter komen (vaak < 0,2 mm/u)
+ * en die regenradar vaak niet ziet. Je wordt er langzaam toch nat van, en het zicht en de grip
+ * worden slechter. Bron: de weercode van het weermodel (WMO 51–57, voor Nederland o.a. KNMI HARMONIE).
+ */
+data class DrizzleSpell(val start: LocalDateTime, val end: LocalDateTime, val level: Int, val freezing: Boolean) {
+    /** level: 1 = licht (miezer), 2 = matig, 3 = dicht. */
+    val label: String get() = when {
+        freezing -> "IJzelende motregen"
+        level >= 3 -> "Dichte motregen"
+        level == 2 -> "Motregen"
+        else -> "Miezer"
+    }
+}
+
+object Drizzle {
+    private fun level(code: Int) = when (code) { 51, 56 -> 1; 53 -> 2; 55, 57 -> 3; else -> 0 }
+
+    /** Aaneengesloten uren met motregen in de komende [hours] uur. */
+    fun spells(f: Forecast, now: LocalDateTime, hours: Int = 24): List<DrizzleSpell> {
+        val out = mutableListOf<DrizzleSpell>()
+        var run = mutableListOf<Hour>()
+        fun flush() {
+            if (run.isNotEmpty()) out += DrizzleSpell(
+                maxOf(run.first().time.minusHours(1), now), run.last().time,
+                run.maxOf { level(it.code) }, run.any { it.code == 56 || it.code == 57 },
+            )
+            run = mutableListOf()
+        }
+        f.upcoming(now, hours).forEach { h -> if (Codes.isDrizzle(h.code)) run.add(h) else flush() }
+        flush()
+        return out
+    }
+
+    fun now(f: Forecast): Boolean = Codes.isDrizzle(f.current.code)
+
+    /** Korte zin voor Vandaag, of null als er geen motregen op komst is. */
+    fun sentence(f: Forecast, now: LocalDateTime = f.localNow()): String? {
+        val sp = spells(f, now).firstOrNull() ?: return null
+        val startsNow = !sp.start.isAfter(now.plusMinutes(5)) || now(f)
+        val day = if (sp.start.toLocalDate() != now.toLocalDate()) "morgen " else ""
+        return if (startsNow) "${sp.label} tot ${Units.hm(sp.end)}"
+        else "${sp.label} ${day}van ${Units.hm(sp.start)} tot ${Units.hm(sp.end)}"
+    }
+
+    /** Wat het voor jou betekent, op de fiets. */
+    fun meaning(sp: DrizzleSpell): String = when {
+        sp.freezing -> "Spiegelglad op fietspaden en bruggen"
+        sp.level >= 3 -> "Je wordt nat; regenjas aan"
+        sp.level == 2 -> "Na een kwartier ben je vochtig; dun regenjack"
+        else -> "Fijne druppels in de lucht; bril en jas worden vochtig"
+    }
 }
 
 object Week {

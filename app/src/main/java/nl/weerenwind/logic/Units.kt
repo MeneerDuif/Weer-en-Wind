@@ -71,5 +71,7 @@ object Codes {
     fun isSnow(code: Int) = code in 71..77 || code == 85 || code == 86
     fun isThunder(code: Int) = code >= 95
     fun isShower(code: Int) = code in 80..82
+    /** Motregen/miezer (WMO 51–55) en ijzelende motregen (56–57). */
+    fun isDrizzle(code: Int) = code in 51..57
     fun isFreezing(code: Int) = code == 56 || code == 57 || code == 66 || code == 67
 }
